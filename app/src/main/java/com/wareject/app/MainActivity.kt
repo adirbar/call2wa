@@ -63,7 +63,7 @@ class MainActivity : AppCompatActivity() {
             setTextColor(Color.parseColor("#128C7E"))
         })
         root.addView(TextView(this).apply {
-            text = "הגדר הרשאות ותבניות מהירות. האפליקציה פועלת ללא שירות רקע וללא אינטרנט."
+            text = "הגדר הרשאות ותבניות מהירות. האפליקציה פועלת מקומית וללא אינטרנט."
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
             alpha = 0.75f
             setPadding(0, dp(4), 0, dp(16))
@@ -81,7 +81,8 @@ class MainActivity : AppCompatActivity() {
                     arrayOf(
                         Manifest.permission.READ_PHONE_STATE,
                         Manifest.permission.READ_CALL_LOG,
-                        Manifest.permission.READ_CONTACTS
+                        Manifest.permission.READ_CONTACTS,
+                        Manifest.permission.ANSWER_PHONE_CALLS
                     ),
                     101
                 )
@@ -113,26 +114,39 @@ class MainActivity : AppCompatActivity() {
         val settingsContent = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         settingsContent.addView(sectionTitle("2. הגדרות הפעלה"))
 
-        val enableSwitch = MaterialSwitch(this).apply {
+        settingsContent.addView(MaterialSwitch(this).apply {
             text = "הפעל אוטומציה"
             isChecked = Prefs.isEnabled(this@MainActivity)
             setOnCheckedChangeListener { _, checked -> Prefs.setEnabled(this@MainActivity, checked) }
-        }
-        settingsContent.addView(enableSwitch)
+        })
 
-        val rejectedOnlySwitch = MaterialSwitch(this).apply {
-            text = "הקפץ רק בדחייה יזומה (מומלץ)"
+        settingsContent.addView(MaterialSwitch(this).apply {
+            text = "כפתור צף בזמן הצלצול (דחייה ישירה ל-WA)"
+            isChecked = Prefs.isFloatingButtonEnabled(this@MainActivity)
+            setOnCheckedChangeListener { _, checked ->
+                Prefs.setFloatingButtonEnabled(this@MainActivity, checked)
+            }
+        })
+
+        settingsContent.addView(MaterialSwitch(this).apply {
+            text = "הקפץ תפריט גם אחרי דחייה רגילה בחייגן"
+            isChecked = Prefs.isPostRejectPopupEnabled(this@MainActivity)
+            setOnCheckedChangeListener { _, checked ->
+                Prefs.setPostRejectPopupEnabled(this@MainActivity, checked)
+            }
+        })
+
+        settingsContent.addView(MaterialSwitch(this).apply {
+            text = "בדחייה רגילה: רק דחייה יזומה (ללא שלא נענו)"
             isChecked = Prefs.isRejectedOnly(this@MainActivity)
             setOnCheckedChangeListener { _, checked -> Prefs.setRejectedOnly(this@MainActivity, checked) }
-        }
-        settingsContent.addView(rejectedOnlySwitch)
+        })
 
-        val contactsOnlySwitch = MaterialSwitch(this).apply {
-            text = "הקפץ רק לאנשי קשר שמורים (סינון ספאם)"
+        settingsContent.addView(MaterialSwitch(this).apply {
+            text = "הפעל רק לאנשי קשר שמורים (סינון ספאם)"
             isChecked = Prefs.isContactsOnly(this@MainActivity)
             setOnCheckedChangeListener { _, checked -> Prefs.setContactsOnly(this@MainActivity, checked) }
-        }
-        settingsContent.addView(contactsOnlySwitch)
+        })
 
         settingsContent.addView(TextView(this).apply {
             text = "אפליקציית ווטסאפ יעד:"
@@ -179,15 +193,14 @@ class MainActivity : AppCompatActivity() {
         }
         templatesContent.addView(templatesInput)
 
-        val saveBtn = MaterialButton(this).apply {
+        templatesContent.addView(MaterialButton(this).apply {
             text = "שמור תבניות"
             isAllCaps = false
             setOnClickListener {
                 Prefs.setTemplates(this@MainActivity, templatesInput.text.toString().lines())
                 Toast.makeText(this@MainActivity, "התבניות נשמרו", Toast.LENGTH_SHORT).show()
             }
-        }
-        templatesContent.addView(saveBtn)
+        })
         root.addView(wrapInCard(templatesContent))
 
         // כרטיס 4: בדיקה מהירה
@@ -201,18 +214,37 @@ class MainActivity : AppCompatActivity() {
         }
         testContent.addView(testPhoneInput)
 
-        val testBtn = MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
-            text = "הקפץ את תפריט הדחייה עכשיו"
-            isAllCaps = false
-            setOnClickListener {
-                val intent = Intent(this@MainActivity, QuickReplyActivity::class.java).apply {
-                    putExtra(QuickReplyActivity.EXTRA_PHONE, testPhoneInput.text.toString())
-                    putExtra(QuickReplyActivity.EXTRA_NAME, "שיחת בדיקה")
+        testContent.addView(
+            MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+                text = "בדוק כפתור צף (אפשר לגרור למיקום נוח)"
+                isAllCaps = false
+                setOnClickListener {
+                    if (!Settings.canDrawOverlays(this@MainActivity)) {
+                        Toast.makeText(this@MainActivity, "אשר קודם הרשאת הצגה מעל אפליקציות", Toast.LENGTH_SHORT).show()
+                        return@setOnClickListener
+                    }
+                    val intent = Intent(this@MainActivity, FloatingCallService::class.java).apply {
+                        putExtra(FloatingCallService.EXTRA_PHONE, testPhoneInput.text.toString())
+                        putExtra(FloatingCallService.EXTRA_IS_TEST, true)
+                    }
+                    ContextCompat.startForegroundService(this@MainActivity, intent)
                 }
-                startActivity(intent)
             }
-        }
-        testContent.addView(testBtn)
+        )
+
+        testContent.addView(
+            MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+                text = "הקפץ את תפריט התבניות עכשיו"
+                isAllCaps = false
+                setOnClickListener {
+                    val intent = Intent(this@MainActivity, QuickReplyActivity::class.java).apply {
+                        putExtra(QuickReplyActivity.EXTRA_PHONE, testPhoneInput.text.toString())
+                        putExtra(QuickReplyActivity.EXTRA_NAME, "שיחת בדיקה")
+                    }
+                    startActivity(intent)
+                }
+            }
+        )
         root.addView(wrapInCard(testContent))
 
         scroll.addView(root)
@@ -225,6 +257,8 @@ class MainActivity : AppCompatActivity() {
             ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CALL_LOG) ==
             PackageManager.PERMISSION_GRANTED &&
             ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CONTACTS) ==
+            PackageManager.PERMISSION_GRANTED &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.ANSWER_PHONE_CALLS) ==
             PackageManager.PERMISSION_GRANTED
 
         val hasOverlay = Settings.canDrawOverlays(this)
@@ -232,7 +266,7 @@ class MainActivity : AppCompatActivity() {
         val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
         val hasBattery = pm.isIgnoringBatteryOptimizations(packageName)
 
-        stylePermButton(phonePermBtn, hasPhone, "טלפון, יומן שיחות ואנשי קשר")
+        stylePermButton(phonePermBtn, hasPhone, "טלפון, דחיית שיחות, יומן ואנשי קשר")
         stylePermButton(overlayPermBtn, hasOverlay, "הצגה מעל אפליקציות ומסך נעול")
         stylePermButton(batteryPermBtn, hasBattery, "החרגה מחיסכון בסוללה")
     }
