@@ -5,7 +5,9 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.provider.CallLog
+import android.provider.ContactsContract
 import android.telephony.TelephonyManager
 import androidx.core.content.ContextCompat
 import java.util.concurrent.Executors
@@ -20,7 +22,6 @@ class CallReceiver : BroadcastReceiver() {
         val prevState = Prefs.getLastPhoneState(context)
         Prefs.setLastPhoneState(context, state)
 
-        // מזהה מעבר ישיר מצלצול לניתוק (בלי שהשיחה נענתה דרך OFFHOOK)
         if (prevState == TelephonyManager.EXTRA_STATE_RINGING &&
             state == TelephonyManager.EXTRA_STATE_IDLE
         ) {
@@ -29,7 +30,6 @@ class CallReceiver : BroadcastReceiver() {
 
             Executors.newSingleThreadExecutor().execute {
                 try {
-                    // המתנה קצרה כדי שאנדרואיד יספיק לכתוב את הרשומה ליומן השיחות
                     Thread.sleep(900)
                     checkCallLogAndLaunch(appCtx)
                 } catch (_: Exception) {
@@ -51,7 +51,8 @@ class CallReceiver : BroadcastReceiver() {
             CallLog.Calls.NUMBER,
             CallLog.Calls.CACHED_NAME,
             CallLog.Calls.TYPE,
-            CallLog.Calls.DATE
+            CallLog.Calls.DATE,
+            CallLog.Calls.CACHED_LOOKUP_URI
         )
 
         context.contentResolver.query(
@@ -67,8 +68,8 @@ class CallReceiver : BroadcastReceiver() {
             val cachedName = cursor.getString(1) ?: ""
             val type = cursor.getInt(2)
             val callDate = cursor.getLong(3)
+            val cachedLookupUri = cursor.getString(4)
 
-            // מניעת פתיחה כפולה לאותה שיחה או לשיחה ישנה
             val now = System.currentTimeMillis()
             if (callDate == Prefs.getLastHandledCallDate(context)) return
             if (now - callDate > 90_000L) return
@@ -80,8 +81,11 @@ class CallReceiver : BroadcastReceiver() {
                 type == CallLog.Calls.REJECTED_TYPE || type == CallLog.Calls.MISSED_TYPE
             }
 
-            // מדלג על מספרים חסויים (ללא ספרות)
             if (!isTargetType || !number.any { it.isDigit() }) return
+
+            if (Prefs.isContactsOnly(context) && !isSavedContact(context, number, cachedLookupUri)) {
+                return
+            }
 
             Prefs.setLastHandledCallDate(context, callDate)
 
@@ -92,5 +96,27 @@ class CallReceiver : BroadcastReceiver() {
             }
             context.startActivity(popupIntent)
         }
+    }
+
+    private fun isSavedContact(context: Context, number: String, cachedLookupUri: String?): Boolean {
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CONTACTS)
+            == PackageManager.PERMISSION_GRANTED
+        ) {
+            val lookupUri = Uri.withAppendedPath(
+                ContactsContract.PhoneLookup.CONTENT_FILTER_URI,
+                Uri.encode(number)
+            )
+            context.contentResolver.query(
+                lookupUri,
+                arrayOf(ContactsContract.PhoneLookup._ID),
+                null,
+                null,
+                null
+            )?.use { c ->
+                return c.moveToFirst()
+            }
+            return false
+        }
+        return !cachedLookupUri.isNullOrBlank()
     }
 }
