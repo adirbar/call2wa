@@ -56,7 +56,6 @@ class MainActivity : AppCompatActivity() {
             setPadding(dp(18), dp(24), dp(18), dp(32))
         }
 
-        // כותרת ראשית
         root.addView(TextView(this).apply {
             text = "דחייה עם הודעה בווטסאפ"
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 24f)
@@ -79,7 +78,11 @@ class MainActivity : AppCompatActivity() {
             setOnClickListener {
                 ActivityCompat.requestPermissions(
                     this@MainActivity,
-                    arrayOf(Manifest.permission.READ_PHONE_STATE, Manifest.permission.READ_CALL_LOG),
+                    arrayOf(
+                        Manifest.permission.READ_PHONE_STATE,
+                        Manifest.permission.READ_CALL_LOG,
+                        Manifest.permission.READ_CONTACTS
+                    ),
                     101
                 )
             }
@@ -123,6 +126,13 @@ class MainActivity : AppCompatActivity() {
             setOnCheckedChangeListener { _, checked -> Prefs.setRejectedOnly(this@MainActivity, checked) }
         }
         settingsContent.addView(rejectedOnlySwitch)
+
+        val contactsOnlySwitch = MaterialSwitch(this).apply {
+            text = "הקפץ רק לאנשי קשר שמורים (סינון ספאם)"
+            isChecked = Prefs.isContactsOnly(this@MainActivity)
+            setOnCheckedChangeListener { _, checked -> Prefs.setContactsOnly(this@MainActivity, checked) }
+        }
+        settingsContent.addView(contactsOnlySwitch)
 
         settingsContent.addView(TextView(this).apply {
             text = "אפליקציית ווטסאפ יעד:"
@@ -213,6 +223,8 @@ class MainActivity : AppCompatActivity() {
         val hasPhone = ContextCompat.checkSelfPermission(this, Manifest.permission.READ_PHONE_STATE) ==
             PackageManager.PERMISSION_GRANTED &&
             ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CALL_LOG) ==
+            PackageManager.PERMISSION_GRANTED &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CONTACTS) ==
             PackageManager.PERMISSION_GRANTED
 
         val hasOverlay = Settings.canDrawOverlays(this)
@@ -220,7 +232,7 @@ class MainActivity : AppCompatActivity() {
         val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
         val hasBattery = pm.isIgnoringBatteryOptimizations(packageName)
 
-        stylePermButton(phonePermBtn, hasPhone, "טלפון ויומן שיחות")
+        stylePermButton(phonePermBtn, hasPhone, "טלפון, יומן שיחות ואנשי קשר")
         stylePermButton(overlayPermBtn, hasOverlay, "הצגה מעל אפליקציות ומסך נעול")
         stylePermButton(batteryPermBtn, hasBattery, "החרגה מחיסכון בסוללה")
     }
