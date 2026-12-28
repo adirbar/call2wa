@@ -5,9 +5,8 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
 import android.provider.CallLog
-import android.provider.ContactsContract
+import android.provider.Settings
 import android.telephony.TelephonyManager
 import androidx.core.content.ContextCompat
 import java.util.concurrent.Executors
@@ -22,19 +21,52 @@ class CallReceiver : BroadcastReceiver() {
         val prevState = Prefs.getLastPhoneState(context)
         Prefs.setLastPhoneState(context, state)
 
-        if (prevState == TelephonyManager.EXTRA_STATE_RINGING &&
-            state == TelephonyManager.EXTRA_STATE_IDLE
-        ) {
-            val pendingResult = goAsync()
-            val appCtx = context.applicationContext
+        when (state) {
+            TelephonyManager.EXTRA_STATE_RINGING -> {
+                @Suppress("DEPRECATION")
+                val incomingNumber = intent.getStringExtra(TelephonyManager.EXTRA_INCOMING_NUMBER)
+                if (!incomingNumber.isNullOrBlank() &&
+                    incomingNumber.any { it.isDigit() } &&
+                    Prefs.isFloatingButtonEnabled(context) &&
+                    Settings.canDrawOverlays(context)
+                ) {
+                    val serviceIntent = Intent(context, FloatingCallService::class.java).apply {
+                        putExtra(FloatingCallService.EXTRA_PHONE, incomingNumber)
+                    }
+                    try {
+                        ContextCompat.startForegroundService(context, serviceIntent)
+                    } catch (_: Exception) {
+                    }
+                }
+            }
 
-            Executors.newSingleThreadExecutor().execute {
-                try {
-                    Thread.sleep(900)
-                    checkCallLogAndLaunch(appCtx)
-                } catch (_: Exception) {
-                } finally {
-                    pendingResult.finish()
+            TelephonyManager.EXTRA_STATE_OFFHOOK -> {
+                context.stopService(Intent(context, FloatingCallService::class.java))
+            }
+
+            TelephonyManager.EXTRA_STATE_IDLE -> {
+                context.stopService(Intent(context, FloatingCallService::class.java))
+
+                // אם השיחה נדחתה כרגע דרך הכפתור הצף — אל תקפיץ תפריט כפול
+                val recentlyHandledByFloating =
+                    System.currentTimeMillis() - Prefs.getLastFloatingRejectTime(context) < 10_000L
+
+                if (prevState == TelephonyManager.EXTRA_STATE_RINGING &&
+                    Prefs.isPostRejectPopupEnabled(context) &&
+                    !recentlyHandledByFloating
+                ) {
+                    val pendingResult = goAsync()
+                    val appCtx = context.applicationContext
+
+                    Executors.newSingleThreadExecutor().execute {
+                        try {
+                            Thread.sleep(900)
+                            checkCallLogAndLaunch(appCtx)
+                        } catch (_: Exception) {
+                        } finally {
+                            pendingResult.finish()
+                        }
+                    }
                 }
             }
         }
@@ -83,7 +115,7 @@ class CallReceiver : BroadcastReceiver() {
 
             if (!isTargetType || !number.any { it.isDigit() }) return
 
-            if (Prefs.isContactsOnly(context) && !isSavedContact(context, number, cachedLookupUri)) {
+            if (Prefs.isContactsOnly(context) && !Prefs.isSavedContact(context, number, cachedLookupUri)) {
                 return
             }
 
@@ -96,27 +128,5 @@ class CallReceiver : BroadcastReceiver() {
             }
             context.startActivity(popupIntent)
         }
-    }
-
-    private fun isSavedContact(context: Context, number: String, cachedLookupUri: String?): Boolean {
-        if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CONTACTS)
-            == PackageManager.PERMISSION_GRANTED
-        ) {
-            val lookupUri = Uri.withAppendedPath(
-                ContactsContract.PhoneLookup.CONTENT_FILTER_URI,
-                Uri.encode(number)
-            )
-            context.contentResolver.query(
-                lookupUri,
-                arrayOf(ContactsContract.PhoneLookup._ID),
-                null,
-                null,
-                null
-            )?.use { c ->
-                return c.moveToFirst()
-            }
-            return false
-        }
-        return !cachedLookupUri.isNullOrBlank()
     }
 }
