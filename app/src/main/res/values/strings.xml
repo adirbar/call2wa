@@ -1,63 +1,121 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Call2WA</string>
-    <string name="main_title">Call2WA</string>
-    <string name="main_subtitle">Configure permissions and quick-reply templates. Works locally with no internet access.</string>
+    <string name="app_tagline">Reject calls directly to WhatsApp • Offline</string>
 
-    <string name="section_permissions">1. Required Permissions</string>
-    <string name="perm_phone_label">Phone, Reject Calls, Call Log &amp; Contacts</string>
-    <string name="perm_overlay_label">Display over apps &amp; lock screen</string>
-    <string name="perm_battery_label">Ignore battery optimizations</string>
-    <string name="perm_granted_fmt">✓ %1$s (Granted)</string>
-    <string name="perm_grant_fmt">Grant permission: %1$s</string>
+    <!-- Header Actions -->
+    <string name="btn_missed_calls">Missed Calls</string>
+    <string name="btn_about">Info</string>
 
-    <string name="section_settings">2. Settings</string>
-    <string name="switch_enable">Enable automation</string>
-    <string name="switch_floating">Floating button while ringing (direct WA reject)</string>
-    <string name="switch_post_reject">Show menu after regular dialer reject</string>
-    <string name="switch_rejected_only">Regular reject: active rejects only (skip missed)</string>
-    <string name="switch_contacts_only">Saved contacts only (spam filter)</string>
+    <!-- Master Switch -->
+    <string name="master_title_on">Call2WA is Active</string>
+    <string name="master_title_off">Call2WA is Paused</string>
+    <string name="master_subtitle">Master switch: enables or pauses the floating button and call triggers</string>
 
-    <string name="label_wa_target">Target WhatsApp app:</string>
+    <!-- Permissions Card -->
+    <string name="section_permissions">Required Permissions</string>
+    <string name="perm_all_granted_banner">✓ All permissions granted — tap to view details</string>
+    <string name="perm_phone_title">Phone, Call Log &amp; Contacts</string>
+    <string name="perm_overlay_title">Display Over Other Apps</string>
+    <string name="perm_battery_title">Ignore Battery Optimizations</string>
+    <string name="perm_status_ok">Granted</string>
+    <string name="perm_status_missing">Tap to grant</string>
+    <string name="perm_restricted_hint">Android 13+: If blocked as "Restricted setting", open App Info → ⋮ → Allow restricted settings.</string>
+
+    <!-- Settings Card -->
+    <string name="section_settings">Behavior &amp; Preferences</string>
+    <string name="setting_floating_title">Floating button while ringing</string>
+    <string name="setting_floating_desc">Shows a draggable button over the incoming call screen. One tap rejects the call and opens your WhatsApp templates.</string>
+    <string name="setting_floating_style_title">Floating button style</string>
+    <string name="style_circle">Compact Circle</string>
+    <string name="style_pill">Pill with Text</string>
+    <string name="setting_post_reject_title">Popup after normal dialer reject</string>
+    <string name="setting_post_reject_desc">Opens the template sheet when you reject a call from your regular dialer (ignores missed calls).</string>
+    <string name="setting_contacts_only_title">Saved contacts only (spam filter)</string>
+    <string name="setting_contacts_only_desc">Triggers only when the caller is saved in your Contacts app.</string>
+    <string name="setting_wa_app_title">WhatsApp app</string>
     <string name="wa_auto">Auto</string>
-    <string name="wa_regular">Regular</string>
+    <string name="wa_regular">WhatsApp</string>
     <string name="wa_business">Business</string>
-
-    <string name="label_language">App language:</string>
+    <string name="setting_country_code_title">Default country code</string>
+    <string name="setting_country_code_desc">Replaces a leading 0 on local numbers (e.g. 972 for Israel).</string>
+    <string name="btn_save">Save</string>
+    <string name="toast_country_saved">Country code saved (+%1$s)</string>
+    <string name="setting_language_title">Interface language</string>
     <string name="lang_system">System</string>
     <string name="lang_hebrew">עברית</string>
     <string name="lang_english">English</string>
 
-    <string name="label_country_code">Default country code (for local numbers starting with 0):</string>
-    <string name="hint_country_code">e.g. 972</string>
+    <!-- Templates Card -->
+    <string name="section_templates">Quick Reply Templates</string>
+    <string name="btn_add_template">+ Add template</string>
+    <string name="btn_reset_templates">Reset defaults</string>
+    <string name="dialog_add_template_title">New Template</string>
+    <string name="dialog_edit_template_title">Edit Template</string>
+    <string name="dialog_template_hint">Type your WhatsApp message…</string>
+    <string name="btn_cancel">Cancel</string>
+    <string name="btn_delete">Delete</string>
+    <string name="dialog_reset_confirm">Restore the default message templates?</string>
+    <string name="btn_reset">Reset</string>
 
-    <string name="section_templates">3. Message Templates (one per line)</string>
-    <string name="btn_save_templates">Save Templates</string>
-    <string name="toast_templates_saved">Templates saved</string>
+    <!-- Default Templates -->
+    <string name="default_tpl_1">Can\'t talk right now, I\'ll call you back soon.</string>
+    <string name="default_tpl_2">I\'m in a meeting, can we text here?</string>
+    <string name="default_tpl_3">Driving right now, I\'ll get back to you when I arrive.</string>
+    <string name="default_tpl_4">I\'ll call you back in a few minutes.</string>
 
-    <string name="section_test">4. Quick Test (Simulation)</string>
-    <string name="hint_test_phone">Test number (e.g. +1-555-0100)</string>
-    <string name="btn_test_floating">Test floating button (drag to reposition)</string>
-    <string name="btn_test_popup">Open quick-reply menu now</string>
-    <string name="toast_need_overlay">Please grant overlay permission first</string>
-    <string name="test_caller_name">Test Call</string>
+    <!-- Test Card -->
+    <string name="section_test">Quick Test &amp; Positioning</string>
+    <string name="test_desc">Test the floating button and drag it to your preferred edge and height. It hides automatically if you minimize or leave Call2WA.</string>
+    <string name="btn_test_floating">Test Floating Button</string>
+    <string name="btn_test_menu">Test Reply Sheet</string>
+    <string name="toast_need_overlay">Please grant "Display over other apps" permission first.</string>
+    <string name="test_caller_name">Test Caller</string>
 
-    <string name="popup_title">Reject with WhatsApp</string>
-    <string name="btn_empty_chat">Empty Chat</string>
-    <string name="btn_close">Close</string>
+    <!-- Floating Service -->
+    <string name="floating_pill_label">Reject via WA</string>
+    <string name="notif_channel_name">Incoming Call Button</string>
+    <string name="notif_title">Call2WA floating button active</string>
+    <string name="notif_text">Tap the floating button to reject and reply on WhatsApp</string>
 
-    <string name="floating_pill_text">💬 Reject via WA</string>
-    <string name="notif_channel_name">Floating call reject button</string>
-    <string name="notif_title">Quick WhatsApp reject active</string>
+    <!-- Quick Reply Bottom Sheet -->
+    <string name="qr_subtitle">Send a quick WhatsApp message</string>
+    <string name="qr_auto_close">Auto-closing in %1$ds</string>
+    <string name="qr_open_empty_chat">Open empty WhatsApp chat</string>
+    <string name="qr_unknown_caller">Unknown Number</string>
+    <string name="toast_wa_not_found">WhatsApp is not installed on this device.</string>
+    <string name="toast_invalid_number">Cannot open WhatsApp for a private or empty number.</string>
 
-    <string name="toast_need_answer_perm">Please grant call-reject permission in the app</string>
-    <string name="toast_invalid_phone">Invalid phone number</string>
-    <string name="toast_whatsapp_not_found">WhatsApp app not found on device</string>
+    <!-- Missed Calls Screen -->
+    <string name="missed_title">Missed &amp; Rejected Calls</string>
+    <string name="missed_filter_all">All</string>
+    <string name="missed_filter_contacts">Saved Contacts</string>
+    <string name="badge_missed">Missed</string>
+    <string name="badge_rejected">Rejected</string>
+    <string name="btn_templates">Templates</string>
+    <string name="btn_direct_chat">Direct Chat</string>
+    <string name="missed_empty">No recent missed or rejected calls found.</string>
+    <string name="missed_no_permission">Call Log permission is required to view missed and rejected calls.</string>
+    <string name="missed_private_number">Private / Hidden Number</string>
 
-    <string-array name="default_templates">
-        <item>I\'m in a meeting right now, I\'ll call you back soon.</item>
-        <item>I\'m driving, I\'ll get back to you when I\'m free.</item>
-        <item>Can\'t talk right now, can you text me here?</item>
-        <item>I\'ll call you back in a few minutes.</item>
-    </string-array>
+    <!-- About & Privacy Screen -->
+    <string name="about_title">About, Privacy &amp; Guide</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_updates_title">Updates &amp; Source Code</string>
+    <string name="about_updates_desc">Download new signed releases directly from GitHub Releases, or track automatic updates with Obtainium using the repository URL below.</string>
+    <string name="btn_open_releases">Check GitHub Releases</string>
+    <string name="btn_copy_repo">Copy Repo URL (Obtainium)</string>
+    <string name="toast_repo_copied">Repository URL copied</string>
+
+    <string name="about_privacy_title">Privacy Policy</string>
+    <string name="about_privacy_body">• Zero data collection: Call2WA does not collect, transmit, or share call logs, contacts, analytics, or crash reports.\n• No internet permission: The app does not declare the INTERNET permission and cannot communicate with any external server.\n• Local-only processing: Caller identification happens strictly in-memory on your device.\n• Local storage: Templates and settings stay in private on-device storage and are deleted if you uninstall the app.\n• No silent sending: Call2WA pre-fills WhatsApp and always leaves the final tap on Send to you.</string>
+
+    <string name="about_legal_title">Copyright, License &amp; Trademarks</string>
+    <string name="about_legal_body">© 2026 Adir Bartov (adirbar).\nOpen-source software under the MIT License, provided \"AS IS\" without warranty of any kind.\n\nTrademark Notice: WhatsApp® is a registered trademark of WhatsApp LLC (a subsidiary of Meta Platforms, Inc.). Android™ and Google Play are trademarks of Google LLC. Call2WA is an independent project and is not affiliated with, endorsed by, or sponsored by WhatsApp LLC, Meta Platforms, Inc., or Google LLC.\n\nRoad Safety: Never interact with your phone while driving.</string>
+
+    <string name="about_perms_title">Permissions Explained</string>
+    <string name="about_perms_body">• Phone State &amp; Call Log: Detects ringing/rejected calls, identifies the caller\'s number, and loads the Missed Calls screen.\n• Answer Phone Calls: Ends the incoming call automatically when you tap the floating reject button.\n• Contacts: Displays caller names and powers the optional \"Saved contacts only\" spam filter.\n• Display Over Other Apps: Shows the floating button and quick-reply sheet over the dialer and lock screen.\n• Ignore Battery Optimizations: Prevents manufacturer battery managers from delaying call detection.\n• Special-Use Foreground Service: Keeps the floating button visible strictly during the few seconds the phone is ringing.</string>
+
+    <string name="about_options_title">Options Guide</string>
+    <string name="about_options_body">• Master Switch (Call2WA Active): Turns all automatic call triggers ON or OFF without changing your settings.\n• Floating Button While Ringing: Displays a draggable button during incoming calls to reject and reply in one tap.\n• Floating Button Style: Choose between a compact circle (minimal screen coverage) or a labeled pill.\n• Popup After Normal Dialer Reject: Opens the quick-reply sheet after rejecting a call from your default dialer; ignores ordinary missed calls.\n• Saved Contacts Only: Ignores unknown/spam numbers.\n• WhatsApp App: Auto-detects WhatsApp, or forces WhatsApp / WhatsApp Business.\n• Default Country Code: Converts local numbers starting with 0 to international format.\n• Interface Language: Follows system language or switches manually between Hebrew and English.</string>
 </resources>
