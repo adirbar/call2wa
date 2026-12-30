@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Call2WA</string>
+    <string name="main_title">דחייה עם הודעה בווטסאפ</string>
+    <string name="main_subtitle">הגדר הרשאות ותבניות מהירות. האפליקציה פועלת מקומית וללא אינטרנט.</string>
+
+    <string name="section_permissions">1. הרשאות נדרשות</string>
+    <string name="perm_phone_label">טלפון, דחיית שיחות, יומן ואנשי קשר</string>
+    <string name="perm_overlay_label">הצגה מעל אפליקציות ומסך נעול</string>
+    <string name="perm_battery_label">החרגה מחיסכון בסוללה</string>
+    <string name="perm_granted_fmt">✓ %1$s (מאושר)</string>
+    <string name="perm_grant_fmt">אשר הרשאה: %1$s</string>
+
+    <string name="section_settings">2. הגדרות הפעלה</string>
+    <string name="switch_enable">הפעל אוטומציה</string>
+    <string name="switch_floating">כפתור צף בזמן הצלצול (דחייה ישירה ל-WA)</string>
+    <string name="switch_post_reject">הקפץ תפריט גם אחרי דחייה רגילה בחייגן</string>
+    <string name="switch_rejected_only">בדחייה רגילה: רק דחייה יזומה (ללא שלא נענו)</string>
+    <string name="switch_contacts_only">הפעל רק לאנשי קשר שמורים (סינון ספאם)</string>
+
+    <string name="label_wa_target">אפליקציית ווטסאפ יעד:</string>
+    <string name="wa_auto">אוטומטי</string>
+    <string name="wa_regular">רגיל</string>
+    <string name="wa_business">עסקי</string>
+
+    <string name="label_language">שפת ממשק:</string>
+    <string name="lang_system">מערכת</string>
+    <string name="lang_hebrew">עברית</string>
+    <string name="lang_english">English</string>
+
+    <string name="label_country_code">קידומת מדינה ברירת מחדל (למספרים המתחילים ב-0):</string>
+    <string name="hint_country_code">למשל 972</string>
+
+    <string name="section_templates">3. תבניות הודעה (שורה לכל הודעה)</string>
+    <string name="btn_save_templates">שמור תבניות</string>
+    <string name="toast_templates_saved">התבניות נשמרו</string>
+
+    <string name="section_test">4. בדיקה מהירה (סימולציה)</string>
+    <string name="hint_test_phone">מספר לבדיקה (למשל 054-1234567)</string>
+    <string name="btn_test_floating">בדוק כפתור צף (אפשר לגרור למיקום נוח)</string>
+    <string name="btn_test_popup">הקפץ את תפריט התבניות עכשיו</string>
+    <string name="toast_need_overlay">אשר קודם הרשאת הצגה מעל אפליקציות</string>
+    <string name="test_caller_name">שיחת בדיקה</string>
+
+    <string name="popup_title">דחייה עם הודעה בווטסאפ</string>
+    <string name="btn_empty_chat">צ\'אט ריק</string>
+    <string name="btn_close">סגור</string>
+
+    <string name="floating_pill_text">💬 דחה ב-WA</string>
+    <string name="notif_channel_name">כפתור דחייה צף בזמן שיחה</string>
+    <string name="notif_title">דחייה מהירה בווטסאפ זמינה</string>
+
+    <string name="toast_need_answer_perm">נדרשת הרשאת דחיית שיחות באפליקציה</string>
+    <string name="toast_invalid_phone">מספר טלפון לא תקין</string>
+    <string name="toast_whatsapp_not_found">לא נמצאה אפליקציית ווטסאפ במכשיר</string>
+
+    <string-array name="default_templates">
+        <item>אני בישיבה כרגע, אחזור אליך בהקדם.</item>
+        <item>אני בנהיגה, אדבר איתך כשאתפנה.</item>
+        <item>לא זמין כרגע לשיחה, אפשר לכתוב לי כאן?</item>
+        <item>אחזור אליך בעוד כמה דקות.</item>
+    </string-array>
+</resources>
