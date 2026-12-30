@@ -18,18 +18,12 @@ object Prefs {
     private const val KEY_REJECTED_ONLY = "rejected_only"
     private const val KEY_CONTACTS_ONLY = "contacts_only"
     private const val KEY_WA_MODE = "wa_mode" // "auto", "whatsapp", "business"
+    private const val KEY_COUNTRY_CODE = "country_code"
     private const val KEY_TEMPLATES = "templates"
     private const val KEY_LAST_STATE = "last_state"
     private const val KEY_LAST_CALL_DATE = "last_call_date"
     private const val KEY_LAST_FLOATING_REJECT = "last_floating_reject"
     private const val KEY_FLOATING_Y = "floating_y"
-
-    private val DEFAULT_TEMPLATES = listOf(
-        "אני בישיבה כרגע, אחזור אליך בהקדם.",
-        "אני בנהיגה, אדבר איתך כשאתפנה.",
-        "לא זמין כרגע לשיחה, אפשר לכתוב לי כאן?",
-        "אחזור אליך בעוד כמה דקות."
-    )
 
     private fun prefs(context: Context) =
         context.getSharedPreferences(FILE_NAME, Context.MODE_PRIVATE)
@@ -76,14 +70,27 @@ object Prefs {
         prefs(context).edit().putString(KEY_WA_MODE, mode).apply()
     }
 
+    fun getDefaultCountryCode(context: Context): String =
+        prefs(context).getString(KEY_COUNTRY_CODE, "972") ?: "972"
+
+    fun setDefaultCountryCode(context: Context, code: String) {
+        val cleaned = code.replace(Regex("[^\\d]"), "")
+        prefs(context).edit().putString(KEY_COUNTRY_CODE, cleaned).apply()
+    }
+
     fun getTemplates(context: Context): List<String> {
-        val raw = prefs(context).getString(KEY_TEMPLATES, null) ?: return DEFAULT_TEMPLATES
-        return raw.lines().map { it.trim() }.filter { it.isNotEmpty() }.ifEmpty { DEFAULT_TEMPLATES }
+        val defaults = context.resources.getStringArray(R.array.default_templates).toList()
+        val raw = prefs(context).getString(KEY_TEMPLATES, null) ?: return defaults
+        return raw.lines().map { it.trim() }.filter { it.isNotEmpty() }.ifEmpty { defaults }
     }
 
     fun setTemplates(context: Context, lines: List<String>) {
         val cleaned = lines.map { it.trim() }.filter { it.isNotEmpty() }
-        prefs(context).edit().putString(KEY_TEMPLATES, cleaned.joinToString("\n")).apply()
+        if (cleaned.isEmpty()) {
+            prefs(context).edit().remove(KEY_TEMPLATES).apply()
+        } else {
+            prefs(context).edit().putString(KEY_TEMPLATES, cleaned.joinToString("\n")).apply()
+        }
     }
 
     fun getLastPhoneState(context: Context): String =
@@ -162,20 +169,21 @@ object Prefs {
         }
     }
 
-    fun normalizePhone(rawPhone: String): String {
+    fun normalizePhone(context: Context, rawPhone: String): String {
         var digits = rawPhone.replace(Regex("[^\\d]"), "")
+        val countryCode = getDefaultCountryCode(context).replace(Regex("[^\\d]"), "")
         if (digits.startsWith("00")) {
             digits = digits.removePrefix("00")
-        } else if (digits.startsWith("0") && digits.length in 9..10) {
-            digits = "972" + digits.substring(1)
+        } else if (digits.startsWith("0") && countryCode.isNotEmpty() && digits.length in 9..11) {
+            digits = countryCode + digits.substring(1)
         }
         return digits
     }
 
     fun openWhatsApp(context: Context, rawPhone: String, message: String) {
-        val phone = normalizePhone(rawPhone)
+        val phone = normalizePhone(context, rawPhone)
         if (phone.isEmpty()) {
-            Toast.makeText(context, "מספר טלפון לא תקין", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(R.string.toast_invalid_phone), Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -203,7 +211,7 @@ object Prefs {
             try {
                 context.startActivity(fallback)
             } catch (_: Exception) {
-                Toast.makeText(context, "לא נמצאה אפליקציית ווטסאפ במכשיר", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, context.getString(R.string.toast_whatsapp_not_found), Toast.LENGTH_SHORT).show()
             }
         }
     }
