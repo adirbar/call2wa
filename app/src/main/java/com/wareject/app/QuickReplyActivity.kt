@@ -43,10 +43,7 @@ class QuickReplyActivity : AppCompatActivity() {
             return
         }
 
-        window.decorView.layoutDirection = View.LAYOUT_DIRECTION_RTL
         setContentView(buildPopupView(phone, callerName))
-
-        // סגירה אוטומטית כדי לא להשאיר את המסך דולק במקרה של התעלמות
         handler.postDelayed(autoCloseRunnable, AUTO_CLOSE_MS)
     }
 
@@ -91,22 +88,20 @@ class QuickReplyActivity : AppCompatActivity() {
             setPadding(dp(20), dp(20), dp(20), dp(16))
         }
 
-        val title = TextView(this).apply {
-            text = "דחייה עם הודעה בווטסאפ"
+        content.addView(TextView(this).apply {
+            text = getString(R.string.popup_title)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 19f)
             setTypeface(null, Typeface.BOLD)
             setTextColor(Color.parseColor("#128C7E"))
-        }
-        content.addView(title)
+        })
 
         val subtitleText = if (callerName.isNotBlank()) "$callerName • $phone" else phone
-        val subtitle = TextView(this).apply {
+        content.addView(TextView(this).apply {
             text = subtitleText
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
             alpha = 0.75f
             setPadding(0, dp(4), 0, dp(16))
-        }
-        content.addView(subtitle)
+        })
 
         val templatesScroll = ScrollView(this).apply {
             layoutParams = LinearLayout.LayoutParams(
@@ -138,27 +133,24 @@ class QuickReplyActivity : AppCompatActivity() {
         templatesScroll.addView(buttonsContainer)
         content.addView(templatesScroll)
 
-        // שורת פעולות תחתונה: צ'אט ריק + סגור
         val footer = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.END
             setPadding(0, dp(8), 0, 0)
         }
 
-        val blankChatBtn = MaterialButton(this, null, com.google.android.material.R.attr.borderlessButtonStyle).apply {
-            text = "צ'אט ריק"
+        footer.addView(MaterialButton(this, null, com.google.android.material.R.attr.borderlessButtonStyle).apply {
+            text = getString(R.string.btn_empty_chat)
             isAllCaps = false
             setOnClickListener { onMessageSelected(phone, "") }
-        }
-        footer.addView(blankChatBtn)
+        })
 
-        val cancelBtn = MaterialButton(this, null, com.google.android.material.R.attr.borderlessButtonStyle).apply {
-            text = "סגור"
+        footer.addView(MaterialButton(this, null, com.google.android.material.R.attr.borderlessButtonStyle).apply {
+            text = getString(R.string.btn_close)
             isAllCaps = false
             setTextColor(Color.parseColor("#D32F2F"))
             setOnClickListener { finish() }
-        }
-        footer.addView(cancelBtn)
+        })
 
         content.addView(footer)
         card.addView(content)
@@ -167,7 +159,6 @@ class QuickReplyActivity : AppCompatActivity() {
     }
 
     private fun onMessageSelected(phone: String, message: String) {
-        // מבטל את הסגירה האוטומטית בזמן שהמשתמש משחרר את הנעילה
         handler.removeCallbacks(autoCloseRunnable)
 
         val km = getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
