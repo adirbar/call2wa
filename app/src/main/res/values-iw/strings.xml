@@ -3,9 +3,14 @@
     <string name="app_name">Call2WA</string>
     <string name="app_tagline">דחיית שיחות ישירות לווטסאפ • ללא אינטרנט</string>
 
-    <!-- Header Actions -->
+    <!-- Navigation & Header -->
+    <string name="tab_calls">שיחות</string>
+    <string name="tab_settings">הגדרות</string>
     <string name="btn_missed_calls">שיחות שלא נענו</string>
     <string name="btn_about">מידע</string>
+    <string name="banner_paused_text">Call2WA מושהה כרגע</string>
+    <string name="btn_enable_now">הפעל</string>
+    <string name="btn_go_to_settings">עבור להגדרות</string>
 
     <!-- Master Switch -->
     <string name="master_title_on">Call2WA פעיל</string>
@@ -29,6 +34,10 @@
     <string name="setting_floating_style_title">סגנון הכפתור הצף</string>
     <string name="style_circle">עגול קומפקטי</string>
     <string name="style_pill">קפסולה עם טקסט</string>
+    <string name="setting_floating_size_title">גודל הכפתור הצף</string>
+    <string name="size_small">קטן</string>
+    <string name="size_medium">רגיל</string>
+    <string name="size_large">גדול</string>
     <string name="setting_post_reject_title">הקפץ תפריט אחרי דחייה רגילה בחייגן</string>
     <string name="setting_post_reject_desc">פותח את תפריט התבניות כשדוחים שיחה מהחייגן הרגיל (מתעלם משיחות שסתם לא נענו).</string>
     <string name="setting_contacts_only_title">אנשי קשר שמורים בלבד (סינון ספאם)</string>
@@ -66,7 +75,7 @@
 
     <!-- Test Card -->
     <string name="section_test">בדיקה מהירה ומיקום</string>
-    <string name="test_desc">בדוק את הכפתור הצף וגרור אותו לצד ולגובה שנוחים לך. הכפתור נעלם אוטומטית אם תמזער או תעבור לאפליקציה אחרת.</string>
+    <string name="test_desc">בדוק את הכפתור הצף, גרור אותו לצד ולגובה שנוחים לך, או החלף סגנון וגודל למעלה לעדכון חי. הכפתור נעלם אוטומטית ביציאה מההגדרות או במיזעור.</string>
     <string name="btn_test_floating">בדוק כפתור צף</string>
     <string name="btn_test_menu">בדוק תפריט תבניות</string>
     <string name="toast_need_overlay">יש לאשר קודם את ההרשאה \"הצגה מעל יישומים אחרים\".</string>
@@ -86,7 +95,7 @@
     <string name="toast_wa_not_found">ווטסאפ אינה מותקנת במכשיר זה.</string>
     <string name="toast_invalid_number">לא ניתן לפתוח ווטסאפ עבור מספר חסוי או ריק.</string>
 
-    <!-- Missed Calls Screen -->
+    <!-- Missed Calls Tab -->
     <string name="missed_title">שיחות שלא נענו / נדחו</string>
     <string name="missed_filter_all">הכול</string>
     <string name="missed_filter_contacts">אנשי קשר בלבד</string>
@@ -114,8 +123,8 @@
     <string name="about_legal_body">© 2026 אדיר ברטוב (adirbar).\nתוכנת קוד פתוח תחת רישיון MIT, המסופקת \"כמות שהיא\" (AS IS) ללא אחריות מכל סוג.\n\nסימן מסחרי: WhatsApp® הוא סימן מסחרי רשום של WhatsApp LLC (חברת בת של Meta Platforms, Inc.). Android™ ו-Google Play הם סימנים מסחריים של Google LLC. אפליקציית Call2WA היא פרויקט עצמאי ואינה קשורה, מאושרת או ממומנת על ידי WhatsApp LLC, Meta Platforms, Inc. או Google LLC.\n\nבטיחות בדרכים: אין להשתמש בטלפון בזמן נהיגה.</string>
 
     <string name="about_perms_title">פירוט ההרשאות והצורך בהן</string>
-    <string name="about_perms_body">• מצב טלפון ויומן שיחות: זיהוי שיחה נכנסת או דחויה, קבלת מספר המתקשר והצגת מסך השיחות שלא נענו.\n• ניתוק שיחות (Answer Phone Calls): ניתוק אוטומטי של השיחה בעת לחיצה על הכפתור הצף.\n• אנשי קשר: הצגת שם המתקשר והפעלת סינון הספאם (\"אנשי קשר שמורים בלבד\").\n• הצגה מעל יישומים אחרים: הצגת הכפתור הצף ותפריט התבניות מעל החייגן והמסך הנעול.\n• החרגה מחיסכון בסוללה: מניעת עיכוב בזיהוי השיחות מצד מנגנוני חיסכון סוללה של היצרן.\n• שירות קדמה ייעודי (Special-Use): הצגת הכפתור הצף אך ורק בשניות שבהן הטלפון מצלצל.</string>
+    <string name="about_perms_body">• מצב טלפון ויומן שיחות: זיהוי שיחה נכנסת או דחויה, קבלת מספר המתקשר והצגת טאב השיחות שלא נענו.\n• ניתוק שיחות (Answer Phone Calls): ניתוק אוטומטי של השיחה בעת לחיצה על הכפתור הצף.\n• אנשי קשר: הצגת שם המתקשר והפעלת סינון הספאם (\"אנשי קשר שמורים בלבד\").\n• הצגה מעל יישומים אחרים: הצגת הכפתור הצף ותפריט התבניות מעל החייגן והמסך הנעול.\n• החרגה מחיסכון בסוללה: מניעת עיכוב בזיהוי השיחות מצד מנגנוני חיסכון סוללה של היצרן.\n• שירות קדמה ייעודי (Special-Use): הצגת הכפתור הצף אך ורק בשניות שבהן הטלפון מצלצל.</string>
 
     <string name="about_options_title">מדריך אפשרויות ההגדרות</string>
-    <string name="about_options_body">• מתג ראשי (Call2WA פעיל): מפעיל או משהה את כל האוטומציות בלי לשנות את שאר ההגדרות.\n• כפתור צף בזמן צלצול: מציג כפתור הניתן לגרירה בזמן צלצול לדחייה ומענה בווטסאפ בלחיצה אחת.\n• סגנון הכפתור הצף: בחירה בין כפתור עגול קומפקטי (מסתיר מינימום מהמסך) לבין קפסולה עם טקסט.\n• הקפץ תפריט אחרי דחייה רגילה: פותח את תפריט התבניות גם כשדוחים שיחה מהחייגן הרגיל; מתעלם משיחות שלא נענו.\n• אנשי קשר שמורים בלבד: מסנן מספרים לא מוכרים ושיחות ספאם.\n• אפליקציית ווטסאפ: בחירה אוטומטית או פתיחה קבועה בווטסאפ רגיל / עסקי.\n• קידומת מדינה: ממירה מספרים מקומיים המתחילים ב-0 לפורמט בינלאומי.\n• שפת ממשק: התאמה אוטומטית לשפת המכשיר או מעבר ידני בין עברית לאנגלית.</string>
+    <string name="about_options_body">• מתג ראשי (Call2WA פעיל): מפעיל או משהה את כל האוטומציות בלי לשנות את שאר ההגדרות.\n• כפתור צף בזמן צלצול: מציג כפתור הניתן לגרירה בזמן צלצול לדחייה ומענה בווטסאפ בלחיצה אחת.\n• סגנון וגודל הכפתור הצף: בחירה בין כפתור עגול קומפקטי לקפסולה עם טקסט, ב-3 גדלים (קטן, רגיל, גדול).\n• הקפץ תפריט אחרי דחייה רגילה: פותח את תפריט התבניות גם כשדוחים שיחה מהחייגן הרגיל; מתעלם משיחות שלא נענו.\n• אנשי קשר שמורים בלבד: מסנן מספרים לא מוכרים ושיחות ספאם.\n• אפליקציית ווטסאפ: בחירה אוטומטית או פתיחה קבועה בווטסאפ רגיל / עסקי.\n• קידומת מדינה: ממירה מספרים מקומיים המתחילים ב-0 לפורמט בינלאומי.\n• שפת ממשק: התאמה אוטומטית לשפת המכשיר או מעבר ידני בין עברית לאנגלית.</string>
 </resources>
