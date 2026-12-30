@@ -6,62 +6,69 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.provider.CallLog
-import android.provider.Settings
 import android.telephony.TelephonyManager
 import androidx.core.content.ContextCompat
 import java.util.concurrent.Executors
 
 class CallReceiver : BroadcastReceiver() {
 
+    companion object {
+        @Volatile private var wasRinging = false
+        @Volatile private var wasAnswered = false
+        @Volatile private var lastIncomingNumber: String? = null
+        @Volatile private var lastTriggerTimeMs: Long = 0L
+
+        private val executor = Executors.newSingleThreadExecutor()
+    }
+
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != TelephonyManager.ACTION_PHONE_STATE_CHANGED) return
-        if (!Prefs.isEnabled(context)) return
+        if (!Prefs.isEnabled(context)) {
+            FloatingCallService.stop(context)
+            return
+        }
 
         val state = intent.getStringExtra(TelephonyManager.EXTRA_STATE) ?: return
-        val prevState = Prefs.getLastPhoneState(context)
-        Prefs.setLastPhoneState(context, state)
+        @Suppress("DEPRECATION")
+        val incomingNumber = intent.getStringExtra(TelephonyManager.EXTRA_INCOMING_NUMBER)
 
         when (state) {
             TelephonyManager.EXTRA_STATE_RINGING -> {
-                @Suppress("DEPRECATION")
-                val incomingNumber = intent.getStringExtra(TelephonyManager.EXTRA_INCOMING_NUMBER)
-                if (!incomingNumber.isNullOrBlank() &&
-                    incomingNumber.any { it.isDigit() } &&
-                    Prefs.isFloatingButtonEnabled(context) &&
-                    Settings.canDrawOverlays(context)
-                ) {
-                    val serviceIntent = Intent(context, FloatingCallService::class.java).apply {
-                        putExtra(FloatingCallService.EXTRA_PHONE, incomingNumber)
-                    }
-                    try {
-                        ContextCompat.startForegroundService(context, serviceIntent)
-                    } catch (_: Exception) {
+                wasRinging = true
+                wasAnswered = false
+                if (!incomingNumber.isNullOrBlank()) {
+                    lastIncomingNumber = incomingNumber
+                }
+
+                val number = lastIncomingNumber
+                if (!number.isNullOrBlank() && Prefs.isFloatingEnabled(context)) {
+                    val contactName = WhatsAppHelper.lookupContactName(context, number)
+                    if (!Prefs.isContactsOnly(context) || contactName != null) {
+                        FloatingCallService.startForCall(context, number, contactName)
                     }
                 }
             }
 
             TelephonyManager.EXTRA_STATE_OFFHOOK -> {
-                context.stopService(Intent(context, FloatingCallService::class.java))
+                wasAnswered = true
+                FloatingCallService.stop(context)
             }
 
             TelephonyManager.EXTRA_STATE_IDLE -> {
-                context.stopService(Intent(context, FloatingCallService::class.java))
+                FloatingCallService.stop(context)
+                val shouldCheckPostReject = wasRinging && !wasAnswered && Prefs.isPostRejectEnabled(context)
+                val candidateNumber = lastIncomingNumber
+                wasRinging = false
+                wasAnswered = false
+                lastIncomingNumber = null
 
-                // אם השיחה נדחתה כרגע דרך הכפתור הצף — אל תקפיץ תפריט כפול
-                val recentlyHandledByFloating =
-                    System.currentTimeMillis() - Prefs.getLastFloatingRejectTime(context) < 10_000L
-
-                if (prevState == TelephonyManager.EXTRA_STATE_RINGING &&
-                    Prefs.isPostRejectPopupEnabled(context) &&
-                    !recentlyHandledByFloating
-                ) {
+                if (shouldCheckPostReject) {
                     val pendingResult = goAsync()
                     val appCtx = context.applicationContext
-
-                    Executors.newSingleThreadExecutor().execute {
+                    executor.execute {
                         try {
-                            Thread.sleep(900)
-                            checkCallLogAndLaunch(appCtx)
+                            Thread.sleep(750L)
+                            handlePostRejectCheck(appCtx, candidateNumber)
                         } catch (_: Exception) {
                         } finally {
                             pendingResult.finish()
@@ -72,61 +79,53 @@ class CallReceiver : BroadcastReceiver() {
         }
     }
 
-    private fun checkCallLogAndLaunch(context: Context) {
+    private fun handlePostRejectCheck(context: Context, fallbackNumber: String?) {
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CALL_LOG)
             != PackageManager.PERMISSION_GRANTED
-        ) {
-            return
-        }
+        ) return
+
+        val now = System.currentTimeMillis()
+        if (now - lastTriggerTimeMs < 3_000L) return
 
         val projection = arrayOf(
             CallLog.Calls.NUMBER,
-            CallLog.Calls.CACHED_NAME,
             CallLog.Calls.TYPE,
             CallLog.Calls.DATE,
-            CallLog.Calls.CACHED_LOOKUP_URI
+            CallLog.Calls.CACHED_NAME
         )
 
-        context.contentResolver.query(
+        val cursor = context.contentResolver.query(
             CallLog.Calls.CONTENT_URI,
             projection,
             null,
             null,
             "${CallLog.Calls.DATE} DESC"
-        )?.use { cursor ->
-            if (!cursor.moveToFirst()) return
+        ) ?: return
 
-            val number = cursor.getString(0) ?: ""
-            val cachedName = cursor.getString(1) ?: ""
-            val type = cursor.getInt(2)
-            val callDate = cursor.getLong(3)
-            val cachedLookupUri = cursor.getString(4)
+        cursor.use { c ->
+            if (!c.moveToFirst()) return
+            val type = c.getInt(1)
+            val date = c.getLong(2)
+            val logNumber = c.getString(0)?.takeIf { it.isNotBlank() } ?: fallbackNumber ?: return
+            val cachedName = c.getString(3)?.takeIf { it.isNotBlank() }
 
-            val now = System.currentTimeMillis()
-            if (callDate == Prefs.getLastHandledCallDate(context)) return
-            if (now - callDate > 90_000L) return
+            // Strictly trigger ONLY on active REJECTED_TYPE within the last 12 seconds (ignore MISSED_TYPE)
+            if (type != CallLog.Calls.REJECTED_TYPE) return
+            if (now - date > 12_000L) return
 
-            val rejectedOnly = Prefs.isRejectedOnly(context)
-            val isTargetType = if (rejectedOnly) {
-                type == CallLog.Calls.REJECTED_TYPE
-            } else {
-                type == CallLog.Calls.REJECTED_TYPE || type == CallLog.Calls.MISSED_TYPE
-            }
-
-            if (!isTargetType || !number.any { it.isDigit() }) return
-
-            if (Prefs.isContactsOnly(context) && !Prefs.isSavedContact(context, number, cachedLookupUri)) {
+            val contactName = WhatsAppHelper.lookupContactName(context, logNumber) ?: cachedName
+            if (Prefs.isContactsOnly(context) && WhatsAppHelper.lookupContactName(context, logNumber) == null) {
                 return
             }
 
-            Prefs.setLastHandledCallDate(context, callDate)
-
-            val popupIntent = Intent(context, QuickReplyActivity::class.java).apply {
+            lastTriggerTimeMs = now
+            val qrIntent = Intent(context, QuickReplyActivity::class.java).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-                putExtra(QuickReplyActivity.EXTRA_PHONE, number)
-                putExtra(QuickReplyActivity.EXTRA_NAME, cachedName)
+                putExtra(QuickReplyActivity.EXTRA_PHONE, logNumber)
+                putExtra(QuickReplyActivity.EXTRA_NAME, contactName)
+                putExtra(QuickReplyActivity.EXTRA_FROM_CALL, true)
             }
-            context.startActivity(popupIntent)
+            context.startActivity(qrIntent)
         }
     }
 }
