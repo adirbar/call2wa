@@ -67,6 +67,15 @@ class FloatingCallService : Service() {
             ContextCompat.startForegroundService(context, intent)
         }
 
+        /**
+         * Live-updates style or size immediately while the test button is visible.
+         */
+        fun refreshTestIfActive(context: Context) {
+            if (isTestActive) {
+                startTest(context)
+            }
+        }
+
         fun stop(context: Context) {
             isTestActive = false
             context.stopService(Intent(context, FloatingCallService::class.java))
@@ -154,10 +163,11 @@ class FloatingCallService : Service() {
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
 
         val style = Prefs.getFloatingStyle(ctx)
+        val size = Prefs.getFloatingSize(ctx)
         val view = if (style == Prefs.STYLE_PILL) {
-            buildPillView(ctx)
+            buildPillView(ctx, size)
         } else {
-            buildCircleView(ctx)
+            buildCircleView(ctx, size)
         }
 
         val dm = resources.displayMetrics
@@ -169,8 +179,8 @@ class FloatingCallService : Service() {
             View.MeasureSpec.makeMeasureSpec(screenW, View.MeasureSpec.AT_MOST),
             View.MeasureSpec.makeMeasureSpec(screenH, View.MeasureSpec.AT_MOST)
         )
-        val viewW = view.measuredWidth.coerceAtLeast(UiKit.dp(ctx, 64))
-        val viewH = view.measuredHeight.coerceAtLeast(UiKit.dp(ctx, 64))
+        val viewW = view.measuredWidth.coerceAtLeast(UiKit.dp(ctx, 56))
+        val viewH = view.measuredHeight.coerceAtLeast(UiKit.dp(ctx, 56))
 
         val savedSide = Prefs.getFloatingSide(ctx)
         val initialX = if (savedSide == Prefs.SIDE_LEFT) {
@@ -199,7 +209,6 @@ class FloatingCallService : Service() {
                 WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.TRANSLUCENT
         ).apply {
-            // Explicit LEFT gravity guarantees rawX coordinates work identically in RTL & LTR
             gravity = Gravity.TOP or Gravity.LEFT
             x = initialX
             y = initialY
@@ -215,10 +224,44 @@ class FloatingCallService : Service() {
         }
     }
 
-    private fun buildCircleView(ctx: Context): View {
-        val wrapperSize = UiKit.dp(ctx, 70)
-        val circleSize = UiKit.dp(ctx, 58)
-        val closeSize = UiKit.dp(ctx, 22)
+    private fun buildCircleView(ctx: Context, size: String): View {
+        val circleDp: Int
+        val closeDp: Int
+        val wrapperDp: Int
+        val iconSp: Float
+        val labelSp: Float
+        val closeSp: Float
+
+        when (size) {
+            Prefs.SIZE_SMALL -> {
+                circleDp = 48
+                closeDp = 19
+                wrapperDp = 57
+                iconSp = 13f
+                labelSp = 9.5f
+                closeSp = 9.5f
+            }
+            Prefs.SIZE_LARGE -> {
+                circleDp = 72
+                closeDp = 26
+                wrapperDp = 86
+                iconSp = 20f
+                labelSp = 13f
+                closeSp = 12f
+            }
+            else -> {
+                circleDp = 58
+                closeDp = 22
+                wrapperDp = 70
+                iconSp = 16f
+                labelSp = 11f
+                closeSp = 11f
+            }
+        }
+
+        val wrapperSize = UiKit.dp(ctx, wrapperDp)
+        val circleSize = UiKit.dp(ctx, circleDp)
+        val closeSize = UiKit.dp(ctx, closeDp)
 
         val wrapper = FrameLayout(ctx).apply {
             layoutParams = FrameLayout.LayoutParams(wrapperSize, wrapperSize)
@@ -240,13 +283,13 @@ class FloatingCallService : Service() {
 
         val iconView = TextView(ctx).apply {
             text = "💬"
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, iconSp)
             gravity = Gravity.CENTER
         }
         val waLabel = TextView(ctx).apply {
             text = "WA"
             setTextColor(Color.WHITE)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, labelSp)
             setTypeface(null, Typeface.BOLD)
             gravity = Gravity.CENTER
         }
@@ -257,7 +300,7 @@ class FloatingCallService : Service() {
             text = "✕"
             gravity = Gravity.CENTER
             setTextColor(Color.WHITE)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, closeSp)
             setTypeface(null, Typeface.BOLD)
             elevation = UiKit.dp(ctx, 10).toFloat()
             background = GradientDrawable().apply {
@@ -278,7 +321,41 @@ class FloatingCallService : Service() {
         return wrapper
     }
 
-    private fun buildPillView(ctx: Context): View {
+    private fun buildPillView(ctx: Context, size: String): View {
+        val textSp: Float
+        val padV: Int
+        val padH: Int
+        val closePadH: Int
+        val radiusDp: Int
+        val divHeightDp: Int
+
+        when (size) {
+            Prefs.SIZE_SMALL -> {
+                textSp = 12f
+                padV = 8
+                padH = 11
+                closePadH = 10
+                radiusDp = 22
+                divHeightDp = 16
+            }
+            Prefs.SIZE_LARGE -> {
+                textSp = 17f
+                padV = 14
+                padH = 18
+                closePadH = 15
+                radiusDp = 34
+                divHeightDp = 24
+            }
+            else -> {
+                textSp = 14f
+                padV = 11
+                padH = 14
+                closePadH = 12
+                radiusDp = 28
+                divHeightDp = 20
+            }
+        }
+
         val pill = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -286,7 +363,7 @@ class FloatingCallService : Service() {
             layoutDirection = if (LocaleHelper.isRtl(ctx)) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
             background = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
-                cornerRadius = UiKit.dp(ctx, 28).toFloat()
+                cornerRadius = UiKit.dp(ctx, radiusDp).toFloat()
                 setColor(Color.parseColor("#128C7E"))
                 setStroke(UiKit.dp(ctx, 2), Color.parseColor("#25D366"))
             }
@@ -295,23 +372,23 @@ class FloatingCallService : Service() {
         val actionArea = TextView(ctx).apply {
             text = "💬  ${ctx.getString(R.string.floating_pill_label)}"
             setTextColor(Color.WHITE)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, textSp)
             setTypeface(null, Typeface.BOLD)
-            setPadding(UiKit.dp(ctx, 14), UiKit.dp(ctx, 11), UiKit.dp(ctx, 10), UiKit.dp(ctx, 11))
+            setPadding(UiKit.dp(ctx, padH), UiKit.dp(ctx, padV), UiKit.dp(ctx, padH - 3), UiKit.dp(ctx, padV))
         }
 
         val divider = View(ctx).apply {
             setBackgroundColor(Color.parseColor("#55FFFFFF"))
-            layoutParams = LinearLayout.LayoutParams(UiKit.dp(ctx, 1), UiKit.dp(ctx, 20))
+            layoutParams = LinearLayout.LayoutParams(UiKit.dp(ctx, 1), UiKit.dp(ctx, divHeightDp))
         }
 
         val closeArea = TextView(ctx).apply {
             text = "✕"
             setTextColor(Color.WHITE)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, textSp)
             setTypeface(null, Typeface.BOLD)
             gravity = Gravity.CENTER
-            setPadding(UiKit.dp(ctx, 12), UiKit.dp(ctx, 11), UiKit.dp(ctx, 14), UiKit.dp(ctx, 11))
+            setPadding(UiKit.dp(ctx, closePadH), UiKit.dp(ctx, padV), UiKit.dp(ctx, closePadH + 2), UiKit.dp(ctx, padV))
             setOnClickListener { stopSelf() }
         }
 
@@ -339,8 +416,8 @@ class FloatingCallService : Service() {
             val dm = resources.displayMetrics
             val screenW = dm.widthPixels
             val screenH = dm.heightPixels
-            val viewW = root.width.coerceAtLeast(UiKit.dp(ctx, 60))
-            val viewH = root.height.coerceAtLeast(UiKit.dp(ctx, 60))
+            val viewW = root.width.coerceAtLeast(UiKit.dp(ctx, 56))
+            val viewH = root.height.coerceAtLeast(UiKit.dp(ctx, 56))
 
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
