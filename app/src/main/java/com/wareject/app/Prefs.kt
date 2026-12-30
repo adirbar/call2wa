@@ -9,6 +9,7 @@ object Prefs {
     private const val KEY_ENABLED = "enabled"
     private const val KEY_FLOATING_ENABLED = "floating_enabled"
     private const val KEY_FLOATING_STYLE = "floating_style"
+    private const val KEY_FLOATING_SIZE = "floating_size"
     private const val KEY_FLOATING_SIDE = "floating_side"
     private const val KEY_FLOATING_Y_FRACTION = "floating_y_fraction"
     private const val KEY_POST_REJECT_ENABLED = "post_reject_enabled"
@@ -20,6 +21,10 @@ object Prefs {
 
     const val STYLE_CIRCLE = "circle"
     const val STYLE_PILL = "pill"
+
+    const val SIZE_SMALL = "small"
+    const val SIZE_MEDIUM = "medium"
+    const val SIZE_LARGE = "large"
 
     const val SIDE_RIGHT = "right"
     const val SIDE_LEFT = "left"
@@ -56,6 +61,13 @@ object Prefs {
         prefs(context).edit().putString(KEY_FLOATING_STYLE, style).apply()
     }
 
+    fun getFloatingSize(context: Context): String =
+        prefs(context).getString(KEY_FLOATING_SIZE, SIZE_MEDIUM) ?: SIZE_MEDIUM
+
+    fun setFloatingSize(context: Context, size: String) {
+        prefs(context).edit().putString(KEY_FLOATING_SIZE, size).apply()
+    }
+
     fun getFloatingSide(context: Context): String =
         prefs(context).getString(KEY_FLOATING_SIDE, SIDE_RIGHT) ?: SIDE_RIGHT
 
@@ -70,7 +82,6 @@ object Prefs {
         prefs(context).edit().putFloat(KEY_FLOATING_Y_FRACTION, fraction.coerceIn(0.08f, 0.85f)).apply()
     }
 
-    // Off by default per v1.1.0 design
     fun isPostRejectEnabled(context: Context): Boolean =
         prefs(context).getBoolean(KEY_POST_REJECT_ENABLED, false)
 
