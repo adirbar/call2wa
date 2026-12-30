@@ -42,7 +42,7 @@ jobs:
               v*) TAG="$CLEAN_TAG" ;;
               *)  TAG="v$CLEAN_TAG" ;;
             esac
-            if ! echo "$TAG" \vert{} grep -Eq '^v[0-9A-Za-z._-]+$'; then
+            if ! echo "$TAG" | grep -Eq '^v[0-9A-Za-z._-]+$'; then
               echo "::error::Invalid version tag format: $TAG"
               exit 1
             fi
@@ -74,7 +74,7 @@ jobs:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
           if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" \vert{} base64 --decode > "${{ runner.temp }}/release.jks"
+            echo "$KEYSTORE_BASE64" | base64 --decode > "${{ runner.temp }}/release.jks"
             echo "signed=true" >> "$GITHUB_OUTPUT"
           else
             echo "signed=false" >> "$GITHUB_OUTPUT"
@@ -104,4 +104,25 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v6
         with:
-          name: ${{ steps
+          name: ${{ steps.keystore.outputs.signed == 'true' && 'Call2WA-Release-APK' || 'Call2WA-Debug-APK' }}
+          path: ${{ steps.keystore.outputs.signed == 'true' && 'app/build/outputs/apk/release/app-release.apk' || 'app/build/outputs/apk/debug/app-debug.apk' }}
+
+      - name: Create GitHub Release
+        if: steps.release_info.outputs.should_release == 'true' && steps.keystore.outputs.signed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.release_info.outputs.tag }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          APK_NAME="Call2WA-${TAG}.apk"
+          cp app/build/outputs/apk/release/app-release.apk "$APK_NAME"
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            gh release create "$TAG" "$APK_NAME" \
+              --target "${{ github.sha }}" \
+              --title "Call2WA $TAG" \
+              --generate-notes
+          else
+            gh release create "$TAG" "$APK_NAME" \
+              --title "Call2WA $TAG" \
+              --generate-notes
+          fi
