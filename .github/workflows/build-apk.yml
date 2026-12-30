@@ -73,7 +73,8 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          cp app/build/outputs/apk/release/app-release.apk "Call2WA-${{ github.ref_name }}.apk"
           gh release create "${{ github.ref_name }}" \
-            app/build/outputs/apk/release/app-release.apk \
+            "Call2WA-${{ github.ref_name }}.apk" \
             --title "Call2WA ${{ github.ref_name }}" \
             --generate-notes
