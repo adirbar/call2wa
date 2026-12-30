@@ -27,7 +27,7 @@ Android's built-in "Reject with message" menu is locked to SMS only. **Call2WA**
 
 > **Requirements:** Android 8.0 (API 26) or higher.
 
-1. Open the [**Latest Release**](https://github.com/YOUR_USERNAME/call2wa/releases/latest) page on your phone.
+1. Open the [**Latest Release**](https://github.com/adirbar/call2wa/releases/latest) page on your phone.
 2. Under **Assets**, tap the `.apk` file to download and install it.
 3. Open **Call2WA** and grant the required permissions until all three buttons turn green.
 
@@ -45,7 +45,7 @@ To receive updates automatically whenever a new version is released:
 2. Tap **Add App**.
 3. Paste the repository URL:
    ```text
-   [https://github.com/YOUR_USERNAME/call2wa](https://github.com/YOUR_USERNAME/call2wa)
+   [https://github.com/adirbar/call2wa](https://github.com/adirbar/call2wa)
    ```
 4. Tap **Add**. Obtainium will automatically track GitHub Releases and notify you when a new signed APK is available.
 
@@ -95,7 +95,7 @@ The repository builds automatically via GitHub Actions (`.github/workflows/build
 
 > **דרישות מערכת:** Android 8.0 (API 26) ומעלה.
 
-1. היכנס מהטלפון לעמוד [**הגרסה האחרונה (Latest Release)**](https://github.com/YOUR_USERNAME/call2wa/releases/latest).
+1. היכנס מהטלפון לעמוד [**הגרסה האחרונה (Latest Release)**](https://github.com/adirbar/call2wa/releases/latest).
 2. תחת **Assets**, לחץ על קובץ ה-`.apk` כדי להוריד ולהתקין אותו.
 3. פתח את **Call2WA** ואשר את שלושת כפתורי ההרשאות עד שכולם יהפכו לירוקים.
 
@@ -113,7 +113,7 @@ The repository builds automatically via GitHub Actions (`.github/workflows/build
 2. לחץ על **הוסף אפליקציה (Add App)**.
 3. הדבק את כתובת הרפוזיטורי:
    ```text
-   [https://github.com/YOUR_USERNAME/call2wa](https://github.com/YOUR_USERNAME/call2wa)
+   [https://github.com/adirbar/call2wa](https://github.com/adirbar/call2wa)
    ```
 4. לחץ על **הוסף (Add)**. מרגע זה Obtainium תעקוב אחר ה-Releases ותציע לך לעדכן ישירות מעל הגרסה הקיימת בלי לאבד הרשאות או תבניות.
 
