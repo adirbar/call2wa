@@ -1,13 +1,13 @@
 package com.wareject.app
 
 import android.Manifest
-import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
 import android.graphics.Typeface
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
 import android.provider.Settings
@@ -17,360 +17,802 @@ import android.view.Gravity
 import android.view.View
 import android.widget.EditText
 import android.widget.LinearLayout
-import android.widget.RadioButton
-import android.widget.RadioGroup
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
-import androidx.core.os.LocaleListCompat
-import androidx.core.widget.doAfterTextChanged
-import com.google.android.material.button.MaterialButton
-import com.google.android.material.card.MaterialCardView
 import com.google.android.material.materialswitch.MaterialSwitch
 
 class MainActivity : AppCompatActivity() {
 
-    private lateinit var phonePermBtn: MaterialButton
-    private lateinit var overlayPermBtn: MaterialButton
-    private lateinit var batteryPermBtn: MaterialButton
+    companion object {
+        private const val REQ_CORE_PERMS = 1001
+    }
+
+    private var permissionsExpandedManually = false
+
+    private lateinit var permissionsCardContainer: LinearLayout
+    private lateinit var settingsCard: LinearLayout
+    private lateinit var floatingStyleBlock: LinearLayout
+    private lateinit var templatesListLayout: LinearLayout
+    private lateinit var masterCard: LinearLayout
+    private lateinit var masterTitleView: TextView
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(LocaleHelper.wrap(newBase))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(buildMainView())
+        LocaleHelper.applyLayoutDirection(this)
+        buildUi()
     }
 
     override fun onResume() {
         super.onResume()
-        refreshPermissionButtons()
+        refreshPermissionsCard()
     }
 
-    private fun buildMainView(): View {
-        val scroll = ScrollView(this).apply {
-            isFillViewport = true
-        }
+    override fun onStop() {
+        super.onStop()
+        // Strictly ensure test floating button NEVER lingers when minimizing or switching apps
+        FloatingCallService.stopIfTest(this)
+    }
+
+    override fun onDestroy() {
+        FloatingCallService.stopIfTest(this)
+        super.onDestroy()
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        refreshPermissionsCard()
+    }
+
+    private fun buildUi() {
+        val p = UiKit.palette(this)
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(18), dp(24), dp(18), dp(32))
+            setBackgroundColor(p.bg)
         }
 
-        root.addView(TextView(this).apply {
-            text = getString(R.string.main_title)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 24f)
+        // Top App Bar
+        val topBar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setBackgroundColor(p.primaryDark)
+            setPadding(UiKit.dp(this@MainActivity, 16), UiKit.dp(this@MainActivity, 14), UiKit.dp(this@MainActivity, 12), UiKit.dp(this@MainActivity, 14))
+        }
+
+        val titleCol = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        titleCol.addView(TextView(this).apply {
+            text = getString(R.string.app_name)
+            setTextColor(Color.WHITE)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
             setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.parseColor("#128C7E"))
+            textAlignment = View.TEXT_ALIGNMENT_VIEW_START
         })
-        root.addView(TextView(this).apply {
-            text = getString(R.string.main_subtitle)
+        titleCol.addView(TextView(this).apply {
+            text = getString(R.string.app_tagline)
+            setTextColor(Color.parseColor("#D5ECE7"))
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+            textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+        })
+        topBar.addView(titleCol)
+
+        val missedBtn = TextView(this).apply {
+            text = getString(R.string.btn_missed_calls)
+            setTextColor(Color.WHITE)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+            setTypeface(null, Typeface.BOLD)
+            setPadding(UiKit.dp(this@MainActivity, 10), UiKit.dp(this@MainActivity, 7), UiKit.dp(this@MainActivity, 10), UiKit.dp(this@MainActivity, 7))
+            background = UiKit.roundedBg(Color.parseColor("#26FFFFFF"), 10, null, 0, this@MainActivity)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                marginEnd = UiKit.dp(this@MainActivity, 8)
+            }
+            setOnClickListener {
+                startActivity(Intent(this@MainActivity, MissedCallsActivity::class.java))
+            }
+        }
+        topBar.addView(missedBtn)
+
+        val aboutBtn = TextView(this).apply {
+            text = "ⓘ"
+            gravity = Gravity.CENTER
+            setTextColor(Color.WHITE)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
+            background = UiKit.roundedBg(Color.parseColor("#26FFFFFF"), 18, null, 0, this@MainActivity)
+            layoutParams = LinearLayout.LayoutParams(UiKit.dp(this@MainActivity, 36), UiKit.dp(this@MainActivity, 36))
+            setOnClickListener {
+                startActivity(Intent(this@MainActivity, AboutActivity::class.java))
+            }
+        }
+        topBar.addView(aboutBtn)
+        root.addView(topBar)
+
+        val scroll = ScrollView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                0,
+                1f
+            )
+        }
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(UiKit.dp(this@MainActivity, 16), UiKit.dp(this@MainActivity, 14), UiKit.dp(this@MainActivity, 16), UiKit.dp(this@MainActivity, 28))
+        }
+
+        // 1. Master Switch Banner Card
+        val enabledNow = Prefs.isEnabled(this)
+        masterCard = UiKit.createCard(
+            this,
+            p,
+            fillColor = if (enabledNow) p.activeTintBg else p.mutedTintBg,
+            borderColor = if (enabledNow) p.activeTintBorder else p.cardBorder
+        )
+
+        val masterRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val masterTextCol = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                marginEnd = UiKit.dp(this@MainActivity, 12)
+            }
+        }
+        masterTitleView = TextView(this).apply {
+            text = getString(if (enabledNow) R.string.master_title_on else R.string.master_title_off)
+            setTextColor(p.textPrimary)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
+            setTypeface(null, Typeface.BOLD)
+            textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+        }
+        masterTextCol.addView(masterTitleView)
+        masterTextCol.addView(TextView(this).apply {
+            text = getString(R.string.master_subtitle)
+            setTextColor(p.textSecondary)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
-            alpha = 0.75f
-            setPadding(0, dp(4), 0, dp(16))
+            textAlignment = View.TEXT_ALIGNMENT_VIEW_START
         })
+        masterRow.addView(masterTextCol)
 
-        // כרטיס 1: הרשאות
-        val permContent = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        permContent.addView(sectionTitle(getString(R.string.section_permissions)))
-
-        phonePermBtn = MaterialButton(this).apply {
-            isAllCaps = false
-            setOnClickListener {
-                ActivityCompat.requestPermissions(
-                    this@MainActivity,
-                    arrayOf(
-                        Manifest.permission.READ_PHONE_STATE,
-                        Manifest.permission.READ_CALL_LOG,
-                        Manifest.permission.READ_CONTACTS,
-                        Manifest.permission.ANSWER_PHONE_CALLS
-                    ),
-                    101
-                )
-            }
-        }
-        permContent.addView(phonePermBtn)
-
-        overlayPermBtn = MaterialButton(this).apply {
-            isAllCaps = false
-            setOnClickListener {
-                val intent = Intent(
-                    Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                    Uri.parse("package:$packageName")
-                )
-                startActivity(intent)
-            }
-        }
-        permContent.addView(overlayPermBtn)
-
-        batteryPermBtn = MaterialButton(this).apply {
-            isAllCaps = false
-            setOnClickListener { requestBatteryExemption() }
-        }
-        permContent.addView(batteryPermBtn)
-
-        root.addView(wrapInCard(permContent))
-
-        // כרטיס 2: הגדרות
-        val settingsContent = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        settingsContent.addView(sectionTitle(getString(R.string.section_settings)))
-
-        settingsContent.addView(MaterialSwitch(this).apply {
-            text = getString(R.string.switch_enable)
-            isChecked = Prefs.isEnabled(this@MainActivity)
-            setOnCheckedChangeListener { _, checked -> Prefs.setEnabled(this@MainActivity, checked) }
-        })
-
-        settingsContent.addView(MaterialSwitch(this).apply {
-            text = getString(R.string.switch_floating)
-            isChecked = Prefs.isFloatingButtonEnabled(this@MainActivity)
+        val masterSwitch = MaterialSwitch(this).apply {
+            isChecked = enabledNow
             setOnCheckedChangeListener { _, checked ->
-                Prefs.setFloatingButtonEnabled(this@MainActivity, checked)
-            }
-        })
-
-        settingsContent.addView(MaterialSwitch(this).apply {
-            text = getString(R.string.switch_post_reject)
-            isChecked = Prefs.isPostRejectPopupEnabled(this@MainActivity)
-            setOnCheckedChangeListener { _, checked ->
-                Prefs.setPostRejectPopupEnabled(this@MainActivity, checked)
-            }
-        })
-
-        settingsContent.addView(MaterialSwitch(this).apply {
-            text = getString(R.string.switch_rejected_only)
-            isChecked = Prefs.isRejectedOnly(this@MainActivity)
-            setOnCheckedChangeListener { _, checked -> Prefs.setRejectedOnly(this@MainActivity, checked) }
-        })
-
-        settingsContent.addView(MaterialSwitch(this).apply {
-            text = getString(R.string.switch_contacts_only)
-            isChecked = Prefs.isContactsOnly(this@MainActivity)
-            setOnCheckedChangeListener { _, checked -> Prefs.setContactsOnly(this@MainActivity, checked) }
-        })
-
-        // יעד ווטסאפ
-        settingsContent.addView(TextView(this).apply {
-            text = getString(R.string.label_wa_target)
-            setTypeface(null, Typeface.BOLD)
-            setPadding(0, dp(12), 0, dp(4))
-        })
-
-        val waGroup = RadioGroup(this).apply { orientation = RadioGroup.HORIZONTAL }
-        val rbAuto = RadioButton(this).apply { id = View.generateViewId(); text = getString(R.string.wa_auto) }
-        val rbRegular = RadioButton(this).apply { id = View.generateViewId(); text = getString(R.string.wa_regular) }
-        val rbBusiness = RadioButton(this).apply { id = View.generateViewId(); text = getString(R.string.wa_business) }
-        waGroup.addView(rbAuto)
-        waGroup.addView(rbRegular)
-        waGroup.addView(rbBusiness)
-
-        when (Prefs.getWaMode(this)) {
-            "whatsapp" -> rbRegular.isChecked = true
-            "business" -> rbBusiness.isChecked = true
-            else -> rbAuto.isChecked = true
-        }
-        waGroup.setOnCheckedChangeListener { _, checkedId ->
-            val mode = when (checkedId) {
-                rbRegular.id -> "whatsapp"
-                rbBusiness.id -> "business"
-                else -> "auto"
-            }
-            Prefs.setWaMode(this@MainActivity, mode)
-        }
-        settingsContent.addView(waGroup)
-
-        // בורר שפה פנימי
-        settingsContent.addView(TextView(this).apply {
-            text = getString(R.string.label_language)
-            setTypeface(null, Typeface.BOLD)
-            setPadding(0, dp(12), 0, dp(4))
-        })
-
-        val langGroup = RadioGroup(this).apply { orientation = RadioGroup.HORIZONTAL }
-        val rbSystem = RadioButton(this).apply { id = View.generateViewId(); text = getString(R.string.lang_system) }
-        val rbHebrew = RadioButton(this).apply { id = View.generateViewId(); text = getString(R.string.lang_hebrew) }
-        val rbEnglish = RadioButton(this).apply { id = View.generateViewId(); text = getString(R.string.lang_english) }
-        langGroup.addView(rbSystem)
-        langGroup.addView(rbHebrew)
-        langGroup.addView(rbEnglish)
-
-        val currentLocales = AppCompatDelegate.getApplicationLocales()
-        val currentTag = if (currentLocales.isEmpty) "" else currentLocales.toLanguageTags()
-        when {
-            currentTag.startsWith("he") || currentTag.startsWith("iw") -> rbHebrew.isChecked = true
-            currentTag.startsWith("en") -> rbEnglish.isChecked = true
-            else -> rbSystem.isChecked = true
-        }
-        langGroup.setOnCheckedChangeListener { _, checkedId ->
-            val newLocales = when (checkedId) {
-                rbHebrew.id -> LocaleListCompat.forLanguageTags("he")
-                rbEnglish.id -> LocaleListCompat.forLanguageTags("en")
-                else -> LocaleListCompat.getEmptyLocaleList()
-            }
-            if (newLocales != AppCompatDelegate.getApplicationLocales()) {
-                AppCompatDelegate.setApplicationLocales(newLocales)
+                Prefs.setEnabled(this@MainActivity, checked)
+                if (!checked) FloatingCallService.stop(this@MainActivity)
+                updateMasterVisuals(p, checked)
             }
         }
-        settingsContent.addView(langGroup)
+        masterRow.addView(masterSwitch)
+        masterCard.addView(masterRow)
+        content.addView(masterCard)
 
-        // קידומת מדינה ברירת מחדל
-        settingsContent.addView(TextView(this).apply {
-            text = getString(R.string.label_country_code)
-            setTypeface(null, Typeface.BOLD)
-            setPadding(0, dp(12), 0, dp(4))
-        })
-
-        val countryCodeInput = EditText(this).apply {
-            hint = getString(R.string.hint_country_code)
-            setText(Prefs.getDefaultCountryCode(this@MainActivity))
-            inputType = InputType.TYPE_CLASS_NUMBER
-            doAfterTextChanged { text ->
-                Prefs.setDefaultCountryCode(this@MainActivity, text?.toString().orEmpty())
-            }
+        // 2. Collapsible Permissions Card
+        permissionsCardContainer = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
         }
-        settingsContent.addView(countryCodeInput)
+        content.addView(permissionsCardContainer)
 
-        root.addView(wrapInCard(settingsContent))
+        // 3. Behavior & Preferences Card
+        settingsCard = UiKit.createCard(this, p)
+        settingsCard.addView(UiKit.createSectionTitle(this, getString(R.string.section_settings), p))
 
-        // כרטיס 3: עריכת תבניות
-        val templatesContent = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        templatesContent.addView(sectionTitle(getString(R.string.section_templates)))
-
-        val templatesInput = EditText(this).apply {
-            setText(Prefs.getTemplates(this@MainActivity).joinToString("\n"))
-            minLines = 4
-            gravity = Gravity.TOP or Gravity.START
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
-            setPadding(dp(12), dp(10), dp(12), dp(10))
-        }
-        templatesContent.addView(templatesInput)
-
-        templatesContent.addView(MaterialButton(this).apply {
-            text = getString(R.string.btn_save_templates)
-            isAllCaps = false
-            setOnClickListener {
-                Prefs.setTemplates(this@MainActivity, templatesInput.text.toString().lines())
-                Toast.makeText(this@MainActivity, getString(R.string.toast_templates_saved), Toast.LENGTH_SHORT).show()
-            }
-        })
-        root.addView(wrapInCard(templatesContent))
-
-        // כרטיס 4: בדיקה מהירה
-        val testContent = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        testContent.addView(sectionTitle(getString(R.string.section_test)))
-
-        val testPhoneInput = EditText(this).apply {
-            hint = getString(R.string.hint_test_phone)
-            setText("050-0000000")
-            inputType = InputType.TYPE_CLASS_PHONE
-        }
-        testContent.addView(testPhoneInput)
-
-        testContent.addView(
-            MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
-                text = getString(R.string.btn_test_floating)
-                isAllCaps = false
-                setOnClickListener {
-                    if (!Settings.canDrawOverlays(this@MainActivity)) {
-                        Toast.makeText(this@MainActivity, getString(R.string.toast_need_overlay), Toast.LENGTH_SHORT).show()
-                        return@setOnClickListener
-                    }
-                    val intent = Intent(this@MainActivity, FloatingCallService::class.java).apply {
-                        putExtra(FloatingCallService.EXTRA_PHONE, testPhoneInput.text.toString())
-                        putExtra(FloatingCallService.EXTRA_IS_TEST, true)
-                    }
-                    ContextCompat.startForegroundService(this@MainActivity, intent)
-                }
+        // Floating button toggle
+        settingsCard.addView(
+            createSettingToggleRow(
+                p = p,
+                title = getString(R.string.setting_floating_title),
+                subtitle = getString(R.string.setting_floating_desc),
+                checked = Prefs.isFloatingEnabled(this)
+            ) { isChecked ->
+                Prefs.setFloatingEnabled(this, isChecked)
+                floatingStyleBlock.visibility = if (isChecked) View.VISIBLE else View.GONE
             }
         )
 
-        testContent.addView(
-            MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
-                text = getString(R.string.btn_test_popup)
-                isAllCaps = false
-                setOnClickListener {
-                    val intent = Intent(this@MainActivity, QuickReplyActivity::class.java).apply {
-                        putExtra(QuickReplyActivity.EXTRA_PHONE, testPhoneInput.text.toString())
-                        putExtra(QuickReplyActivity.EXTRA_NAME, getString(R.string.test_caller_name))
-                    }
-                    startActivity(intent)
-                }
-            }
-        )
-        root.addView(wrapInCard(testContent))
-
-        scroll.addView(root)
-        return scroll
-    }
-
-    private fun refreshPermissionButtons() {
-        val hasPhone = ContextCompat.checkSelfPermission(this, Manifest.permission.READ_PHONE_STATE) ==
-            PackageManager.PERMISSION_GRANTED &&
-            ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CALL_LOG) ==
-            PackageManager.PERMISSION_GRANTED &&
-            ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CONTACTS) ==
-            PackageManager.PERMISSION_GRANTED &&
-            ContextCompat.checkSelfPermission(this, Manifest.permission.ANSWER_PHONE_CALLS) ==
-            PackageManager.PERMISSION_GRANTED
-
-        val hasOverlay = Settings.canDrawOverlays(this)
-
-        val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
-        val hasBattery = pm.isIgnoringBatteryOptimizations(packageName)
-
-        stylePermButton(phonePermBtn, hasPhone, getString(R.string.perm_phone_label))
-        stylePermButton(overlayPermBtn, hasOverlay, getString(R.string.perm_overlay_label))
-        stylePermButton(batteryPermBtn, hasBattery, getString(R.string.perm_battery_label))
-    }
-
-    private fun stylePermButton(btn: MaterialButton, granted: Boolean, label: String) {
-        btn.text = if (granted) {
-            getString(R.string.perm_granted_fmt, label)
-        } else {
-            getString(R.string.perm_grant_fmt, label)
-        }
-        btn.setBackgroundColor(
-            Color.parseColor(if (granted) "#2E7D32" else "#C62828")
-        )
-    }
-
-    @SuppressLint("BatteryLife")
-    private fun requestBatteryExemption() {
-        try {
-            val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
-                data = Uri.parse("package:$packageName")
-            }
-            startActivity(intent)
-        } catch (_: Exception) {
-            startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
-        }
-    }
-
-    private fun sectionTitle(text: String) = TextView(this).apply {
-        this.text = text
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
-        setTypeface(null, Typeface.BOLD)
-        setPadding(0, 0, 0, dp(8))
-    }
-
-    private fun wrapInCard(child: View): MaterialCardView {
-        return MaterialCardView(this).apply {
-            radius = dp(16).toFloat()
-            cardElevation = dp(2).toFloat()
+        // Floating button style (Circle vs Pill)
+        floatingStyleBlock = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            visibility = if (Prefs.isFloatingEnabled(this@MainActivity)) View.VISIBLE else View.GONE
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { bottomMargin = dp(14) }
-            setContentPadding(dp(16), dp(14), dp(16), dp(14))
-            addView(child)
+            ).apply {
+                topMargin = UiKit.dp(this@MainActivity, 10)
+            }
+        }
+        floatingStyleBlock.addView(TextView(this).apply {
+            text = getString(R.string.setting_floating_style_title)
+            setTextColor(p.textPrimary)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+            setTypeface(null, Typeface.BOLD)
+            textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+        })
+        floatingStyleBlock.addView(
+            UiKit.createSegmentedControl(
+                context = this,
+                p = p,
+                options = listOf(
+                    Prefs.STYLE_CIRCLE to getString(R.string.style_circle),
+                    Prefs.STYLE_PILL to getString(R.string.style_pill)
+                ),
+                selectedKey = Prefs.getFloatingStyle(this)
+            ) { selected ->
+                Prefs.setFloatingStyle(this, selected)
+            }
+        )
+        settingsCard.addView(floatingStyleBlock)
+
+        settingsCard.addView(UiKit.createDivider(this, p))
+
+        // Post-reject popup toggle (OFF by default)
+        settingsCard.addView(
+            createSettingToggleRow(
+                p = p,
+                title = getString(R.string.setting_post_reject_title),
+                subtitle = getString(R.string.setting_post_reject_desc),
+                checked = Prefs.isPostRejectEnabled(this)
+            ) { isChecked ->
+                Prefs.setPostRejectEnabled(this, isChecked)
+            }
+        )
+
+        settingsCard.addView(UiKit.createDivider(this, p))
+
+        // Saved contacts only toggle
+        settingsCard.addView(
+            createSettingToggleRow(
+                p = p,
+                title = getString(R.string.setting_contacts_only_title),
+                subtitle = getString(R.string.setting_contacts_only_desc),
+                checked = Prefs.isContactsOnly(this)
+            ) { isChecked ->
+                Prefs.setContactsOnly(this, isChecked)
+            }
+        )
+
+        settingsCard.addView(UiKit.createDivider(this, p))
+
+        // WhatsApp flavor (Segmented Control - RTL clean)
+        settingsCard.addView(TextView(this).apply {
+            text = getString(R.string.setting_wa_app_title)
+            setTextColor(p.textPrimary)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+            setTypeface(null, Typeface.BOLD)
+            textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+        })
+        settingsCard.addView(
+            UiKit.createSegmentedControl(
+                context = this,
+                p = p,
+                options = listOf(
+                    Prefs.WA_AUTO to getString(R.string.wa_auto),
+                    Prefs.WA_REGULAR to getString(R.string.wa_regular),
+                    Prefs.WA_BUSINESS to getString(R.string.wa_business)
+                ),
+                selectedKey = Prefs.getWhatsAppFlavor(this)
+            ) { selected ->
+                Prefs.setWhatsAppFlavor(this, selected)
+            }
+        )
+
+        settingsCard.addView(UiKit.createDivider(this, p))
+
+        // Default country code
+        settingsCard.addView(TextView(this).apply {
+            text = getString(R.string.setting_country_code_title)
+            setTextColor(p.textPrimary)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+            setTypeface(null, Typeface.BOLD)
+            textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+        })
+        settingsCard.addView(TextView(this).apply {
+            text = getString(R.string.setting_country_code_desc)
+            setTextColor(p.textSecondary)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+            textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+        })
+        val ccRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                topMargin = UiKit.dp(this@MainActivity, 8)
+            }
+        }
+        val ccInput = EditText(this).apply {
+            setText(Prefs.getCountryCode(this@MainActivity))
+            inputType = InputType.TYPE_CLASS_NUMBER
+            setTextColor(p.textPrimary)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+            background = UiKit.roundedBg(p.segmentBg, 10, p.cardBorder, 1, this@MainActivity)
+            setPadding(UiKit.dp(this@MainActivity, 12), UiKit.dp(this@MainActivity, 10), UiKit.dp(this@MainActivity, 12), UiKit.dp(this@MainActivity, 10))
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                marginEnd = UiKit.dp(this@MainActivity, 10)
+            }
+        }
+        val ccSaveBtn = UiKit.createPillButton(
+            context = this,
+            label = getString(R.string.btn_save),
+            bgColor = p.primary,
+            textColor = Color.WHITE
+        ) {
+            val clean = ccInput.text.toString().filter { it.isDigit() }.ifEmpty { "972" }
+            Prefs.setCountryCode(this, clean)
+            ccInput.setText(clean)
+            Toast.makeText(this, getString(R.string.toast_country_saved, clean), Toast.LENGTH_SHORT).show()
+        }
+        ccRow.addView(ccInput)
+        ccRow.addView(ccSaveBtn)
+        settingsCard.addView(ccRow)
+
+        settingsCard.addView(UiKit.createDivider(this, p))
+
+        // App Language (Segmented Control - RTL clean)
+        settingsCard.addView(TextView(this).apply {
+            text = getString(R.string.setting_language_title)
+            setTextColor(p.textPrimary)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+            setTypeface(null, Typeface.BOLD)
+            textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+        })
+        settingsCard.addView(
+            UiKit.createSegmentedControl(
+                context = this,
+                p = p,
+                options = listOf(
+                    Prefs.LANG_SYSTEM to getString(R.string.lang_system),
+                    Prefs.LANG_HEBREW to getString(R.string.lang_hebrew),
+                    Prefs.LANG_ENGLISH to getString(R.string.lang_english)
+                ),
+                selectedKey = Prefs.getAppLanguage(this)
+            ) { selected ->
+                if (selected != Prefs.getAppLanguage(this)) {
+                    Prefs.setAppLanguage(this, selected)
+                    recreate()
+                }
+            }
+        )
+
+        content.addView(settingsCard)
+
+        // 4. Templates Card
+        val templatesCard = UiKit.createCard(this, p)
+        templatesCard.addView(UiKit.createSectionTitle(this, getString(R.string.section_templates), p))
+
+        templatesListLayout = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+        }
+        templatesCard.addView(templatesListLayout)
+
+        val tplActionsRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                topMargin = UiKit.dp(this@MainActivity, 8)
+            }
+        }
+        tplActionsRow.addView(
+            UiKit.createPillButton(
+                context = this,
+                label = getString(R.string.btn_add_template),
+                bgColor = p.primary,
+                textColor = Color.WHITE
+            ) {
+                showTemplateDialog(null, null)
+            }.apply {
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                    marginEnd = UiKit.dp(this@MainActivity, 8)
+                }
+            }
+        )
+        tplActionsRow.addView(
+            UiKit.createPillButton(
+                context = this,
+                label = getString(R.string.btn_reset_templates),
+                bgColor = p.mutedTintBg,
+                textColor = p.textPrimary,
+                borderColor = p.cardBorder
+            ) {
+                AlertDialog.Builder(this)
+                    .setMessage(R.string.dialog_reset_confirm)
+                    .setPositiveButton(R.string.btn_reset) { _, _ ->
+                        Prefs.resetTemplates(this)
+                        refreshTemplatesList()
+                    }
+                    .setNegativeButton(R.string.btn_cancel, null)
+                    .show()
+            }.apply {
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            }
+        )
+        templatesCard.addView(tplActionsRow)
+        content.addView(templatesCard)
+
+        // 5. Quick Test & Positioning Card
+        val testCard = UiKit.createCard(this, p)
+        testCard.addView(UiKit.createSectionTitle(this, getString(R.string.section_test), p))
+        testCard.addView(TextView(this).apply {
+            text = getString(R.string.test_desc)
+            setTextColor(p.textSecondary)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+            textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                bottomMargin = UiKit.dp(this@MainActivity, 12)
+            }
+        })
+
+        val testRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+        }
+        testRow.addView(
+            UiKit.createPillButton(
+                context = this,
+                label = getString(R.string.btn_test_floating),
+                bgColor = p.activeTintBg,
+                textColor = p.primary,
+                borderColor = p.activeTintBorder
+            ) {
+                if (!Settings.canDrawOverlays(this)) {
+                    Toast.makeText(this, R.string.toast_need_overlay, Toast.LENGTH_LONG).show()
+                } else {
+                    FloatingCallService.startTest(this)
+                }
+            }.apply {
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                    marginEnd = UiKit.dp(this@MainActivity, 8)
+                }
+            }
+        )
+        testRow.addView(
+            UiKit.createPillButton(
+                context = this,
+                label = getString(R.string.btn_test_menu),
+                bgColor = p.mutedTintBg,
+                textColor = p.textPrimary,
+                borderColor = p.cardBorder
+            ) {
+                val intent = Intent(this, QuickReplyActivity::class.java).apply {
+                    putExtra(QuickReplyActivity.EXTRA_PHONE, "0500000000")
+                    putExtra(QuickReplyActivity.EXTRA_NAME, getString(R.string.test_caller_name))
+                    putExtra(QuickReplyActivity.EXTRA_FROM_CALL, false)
+                }
+                startActivity(intent)
+            }.apply {
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            }
+        )
+        testCard.addView(testRow)
+        content.addView(testCard)
+
+        scroll.addView(content)
+        root.addView(scroll)
+        setContentView(root)
+
+        updateMasterVisuals(p, enabledNow)
+        refreshPermissionsCard()
+        refreshTemplatesList()
+    }
+
+    private fun updateMasterVisuals(p: UiKit.Palette, enabled: Boolean) {
+        masterTitleView.text = getString(if (enabled) R.string.master_title_on else R.string.master_title_off)
+        masterCard.background = UiKit.roundedBg(
+            if (enabled) p.activeTintBg else p.mutedTintBg,
+            16,
+            if (enabled) p.activeTintBorder else p.cardBorder,
+            1,
+            this
+        )
+        settingsCard.alpha = if (enabled) 1f else 0.5f
+    }
+
+    private fun createSettingToggleRow(
+        p: UiKit.Palette,
+        title: String,
+        subtitle: String,
+        checked: Boolean,
+        onToggle: (Boolean) -> Unit
+    ): LinearLayout {
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val textCol = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                marginEnd = UiKit.dp(this@MainActivity, 12)
+            }
+        }
+        textCol.addView(TextView(this).apply {
+            text = title
+            setTextColor(p.textPrimary)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+            setTypeface(null, Typeface.BOLD)
+            textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+        })
+        textCol.addView(TextView(this).apply {
+            text = subtitle
+            setTextColor(p.textSecondary)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+            textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+        })
+        row.addView(textCol)
+        row.addView(MaterialSwitch(this).apply {
+            isChecked = checked
+            setOnCheckedChangeListener { _, isChecked -> onToggle(isChecked) }
+        })
+        return row
+    }
+
+    private fun hasCorePermissions(): Boolean {
+        val perms = mutableListOf(
+            Manifest.permission.READ_PHONE_STATE,
+            Manifest.permission.READ_CALL_LOG,
+            Manifest.permission.READ_CONTACTS
+        )
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            perms.add(Manifest.permission.ANSWER_PHONE_CALLS)
+        }
+        return perms.all {
+            ContextCompat.checkSelfPermission(this, it) == PackageManager.PERMISSION_GRANTED
         }
     }
 
-    private fun dp(value: Int): Int =
-        TypedValue.applyDimension(
-            TypedValue.COMPLEX_UNIT_DIP,
-            value.toFloat(),
-            resources.displayMetrics
-        ).toInt()
+    private fun hasOverlayPermission(): Boolean = Settings.canDrawOverlays(this)
+
+    private fun hasBatteryOptimizationIgnored(): Boolean {
+        val pm = getSystemService(POWER_SERVICE) as? PowerManager ?: return true
+        return pm.isIgnoringBatteryOptimizations(packageName)
+    }
+
+    private fun refreshPermissionsCard() {
+        val p = UiKit.palette(this)
+        permissionsCardContainer.removeAllViews()
+
+        val coreOk = hasCorePermissions()
+        val overlayOk = hasOverlayPermission()
+        val batteryOk = hasBatteryOptimizationIgnored()
+        val allOk = coreOk && overlayOk && batteryOk
+
+        // Progressive disclosure: collapse into one compact green bar when all permissions are granted
+        if (allOk && !permissionsExpandedManually) {
+            val compact = UiKit.createCard(this, p, p.okBg, p.activeTintBorder).apply {
+                setOnClickListener {
+                    permissionsExpandedManually = true
+                    refreshPermissionsCard()
+                }
+            }
+            compact.addView(TextView(this).apply {
+                text = getString(R.string.perm_all_granted_banner)
+                setTextColor(p.okText)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+                setTypeface(null, Typeface.BOLD)
+                textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+            })
+            permissionsCardContainer.addView(compact)
+            return
+        }
+
+        val card = UiKit.createCard(this, p)
+        val headerRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        headerRow.addView(UiKit.createSectionTitle(this, getString(R.string.section_permissions), p).apply {
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        })
+        if (allOk) {
+            headerRow.addView(TextView(this).apply {
+                text = "▲"
+                setTextColor(p.textSecondary)
+                setPadding(UiKit.dp(this@MainActivity, 8), 0, UiKit.dp(this@MainActivity, 4), UiKit.dp(this@MainActivity, 8))
+                setOnClickListener {
+                    permissionsExpandedManually = false
+                    refreshPermissionsCard()
+                }
+            })
+        }
+        card.addView(headerRow)
+
+        card.addView(createPermissionRow(p, getString(R.string.perm_phone_title), coreOk) {
+            val req = mutableListOf(
+                Manifest.permission.READ_PHONE_STATE,
+                Manifest.permission.READ_CALL_LOG,
+                Manifest.permission.READ_CONTACTS
+            )
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                req.add(Manifest.permission.ANSWER_PHONE_CALLS)
+            }
+            ActivityCompat.requestPermissions(this, req.toTypedArray(), REQ_CORE_PERMS)
+        })
+
+        card.addView(createPermissionRow(p, getString(R.string.perm_overlay_title), overlayOk) {
+            val intent = Intent(
+                Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                Uri.parse("package:$packageName")
+            )
+            startActivity(intent)
+        })
+
+        card.addView(createPermissionRow(p, getString(R.string.perm_battery_title), batteryOk) {
+            try {
+                val intent = Intent(
+                    Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                    Uri.parse("package:$packageName")
+                )
+                startActivity(intent)
+            } catch (_: Exception) {
+                startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+            }
+        })
+
+        if (!allOk && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            card.addView(TextView(this).apply {
+                text = getString(R.string.perm_restricted_hint)
+                setTextColor(p.textSecondary)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+                textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply {
+                    topMargin = UiKit.dp(this@MainActivity, 6)
+                }
+            })
+        }
+
+        permissionsCardContainer.addView(card)
+    }
+
+    private fun createPermissionRow(
+        p: UiKit.Palette,
+        label: String,
+        granted: Boolean,
+        onClick: () -> Unit
+    ): LinearLayout {
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(UiKit.dp(this@MainActivity, 12), UiKit.dp(this@MainActivity, 11), UiKit.dp(this@MainActivity, 12), UiKit.dp(this@MainActivity, 11))
+            background = UiKit.roundedBg(
+                if (granted) p.okBg else p.dangerBg,
+                12,
+                null,
+                0,
+                this@MainActivity
+            )
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                bottomMargin = UiKit.dp(this@MainActivity, 8)
+            }
+            setOnClickListener { onClick() }
+        }
+
+        row.addView(TextView(this).apply {
+            text = label
+            setTextColor(if (granted) p.okText else p.dangerText)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+            setTypeface(null, Typeface.BOLD)
+            textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        })
+
+        row.addView(TextView(this).apply {
+            text = getString(if (granted) R.string.perm_status_ok else R.string.perm_status_missing)
+            setTextColor(if (granted) p.okText else p.dangerText)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+        })
+        return row
+    }
+
+    private fun refreshTemplatesList() {
+        val p = UiKit.palette(this)
+        templatesListLayout.removeAllViews()
+        val templates = Prefs.getTemplates(this)
+
+        templates.forEachIndexed { index, text ->
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(UiKit.dp(this@MainActivity, 12), UiKit.dp(this@MainActivity, 10), UiKit.dp(this@MainActivity, 8), UiKit.dp(this@MainActivity, 10))
+                background = UiKit.roundedBg(p.segmentBg, 12, p.cardBorder, 1, this@MainActivity)
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply {
+                    bottomMargin = UiKit.dp(this@MainActivity, 8)
+                }
+                setOnClickListener { showTemplateDialog(index, text) }
+            }
+
+            row.addView(TextView(this).apply {
+                this.text = text
+                setTextColor(p.textPrimary)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+                textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            })
+
+            row.addView(TextView(this).apply {
+                this.text = "✎"
+                setTextColor(p.textSecondary)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+                setPadding(UiKit.dp(this@MainActivity, 8), UiKit.dp(this@MainActivity, 4), UiKit.dp(this@MainActivity, 8), UiKit.dp(this@MainActivity, 4))
+                setOnClickListener { showTemplateDialog(index, text) }
+            })
+
+            if (templates.size > 1) {
+                row.addView(TextView(this).apply {
+                    this.text = "✕"
+                    setTextColor(p.dangerText)
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+                    setTypeface(null, Typeface.BOLD)
+                    setPadding(UiKit.dp(this@MainActivity, 8), UiKit.dp(this@MainActivity, 4), UiKit.dp(this@MainActivity, 8), UiKit.dp(this@MainActivity, 4))
+                    setOnClickListener {
+                        val updated = Prefs.getTemplates(this@MainActivity)
+                        if (index in updated.indices) {
+                            updated.removeAt(index)
+                            Prefs.saveTemplates(this@MainActivity, updated)
+                            refreshTemplatesList()
+                        }
+                    }
+                })
+            }
+
+            templatesListLayout.addView(row)
+        }
+    }
+
+    private fun showTemplateDialog(editIndex: Int?, initialText: String?) {
+        val input = EditText(this).apply {
+            hint = getString(R.string.dialog_template_hint)
+            setText(initialText.orEmpty())
+            minLines = 2
+            setPadding(UiKit.dp(this@MainActivity, 20), UiKit.dp(this@MainActivity, 16), UiKit.dp(this@MainActivity, 20), UiKit.dp(this@MainActivity, 16))
+        }
+
+        AlertDialog.Builder(this)
+            .setTitle(if (editIndex == null) R.string.dialog_add_template_title else R.string.dialog_edit_template_title)
+            .setView(input)
+            .setPositiveButton(R.string.btn_save) { _, _ ->
+                val value = input.text.toString().trim()
+                if (value.isNotEmpty()) {
+                    val list = Prefs.getTemplates(this)
+                    if (editIndex == null) {
+                        list.add(value)
+                    } else if (editIndex in list.indices) {
+                        list[editIndex] = value
+                    }
+                    Prefs.saveTemplates(this, list)
+                    refreshTemplatesList()
+                }
+            }
+            .setNegativeButton(R.string.btn_cancel, null)
+            .show()
+    }
 }
