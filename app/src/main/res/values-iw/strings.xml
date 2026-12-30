@@ -1,63 +1,121 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Call2WA</string>
-    <string name="main_title">דחייה עם הודעה בווטסאפ</string>
-    <string name="main_subtitle">הגדר הרשאות ותבניות מהירות. האפליקציה פועלת מקומית וללא אינטרנט.</string>
+    <string name="app_tagline">דחיית שיחות ישירות לווטסאפ • ללא אינטרנט</string>
 
-    <string name="section_permissions">1. הרשאות נדרשות</string>
-    <string name="perm_phone_label">טלפון, דחיית שיחות, יומן ואנשי קשר</string>
-    <string name="perm_overlay_label">הצגה מעל אפליקציות ומסך נעול</string>
-    <string name="perm_battery_label">החרגה מחיסכון בסוללה</string>
-    <string name="perm_granted_fmt">✓ %1$s (מאושר)</string>
-    <string name="perm_grant_fmt">אשר הרשאה: %1$s</string>
+    <!-- Header Actions -->
+    <string name="btn_missed_calls">שיחות שלא נענו</string>
+    <string name="btn_about">מידע</string>
 
-    <string name="section_settings">2. הגדרות הפעלה</string>
-    <string name="switch_enable">הפעל אוטומציה</string>
-    <string name="switch_floating">כפתור צף בזמן הצלצול (דחייה ישירה ל-WA)</string>
-    <string name="switch_post_reject">הקפץ תפריט גם אחרי דחייה רגילה בחייגן</string>
-    <string name="switch_rejected_only">בדחייה רגילה: רק דחייה יזומה (ללא שלא נענו)</string>
-    <string name="switch_contacts_only">הפעל רק לאנשי קשר שמורים (סינון ספאם)</string>
+    <!-- Master Switch -->
+    <string name="master_title_on">Call2WA פעיל</string>
+    <string name="master_title_off">Call2WA מושהה</string>
+    <string name="master_subtitle">מתג ראשי: מפעיל או משהה את הכפתור הצף וזיהוי השיחות</string>
 
-    <string name="label_wa_target">אפליקציית ווטסאפ יעד:</string>
+    <!-- Permissions Card -->
+    <string name="section_permissions">הרשאות נדרשות</string>
+    <string name="perm_all_granted_banner">✓ כל ההרשאות מוגדרות — הקש לפירוט</string>
+    <string name="perm_phone_title">טלפון, יומן שיחות ואנשי קשר</string>
+    <string name="perm_overlay_title">הצגה מעל יישומים אחרים</string>
+    <string name="perm_battery_title">החרגה מחיסכון בסוללה</string>
+    <string name="perm_status_ok">מאושר</string>
+    <string name="perm_status_missing">הקש לאישור</string>
+    <string name="perm_restricted_hint">אנדרואיד 13+: אם נחסם כ\"הגדרה מוגבלת\", פתח פרטי יישום ← ⋮ ← אפשר הגדרות מוגבלות.</string>
+
+    <!-- Settings Card -->
+    <string name="section_settings">התנהגות והעדפות</string>
+    <string name="setting_floating_title">כפתור צף בזמן צלצול</string>
+    <string name="setting_floating_desc">מציג כפתור הניתן לגרירה מעל מסך השיחה הנכנסת. לחיצה אחת דוחה את השיחה ופותחת את תבניות הווטסאפ.</string>
+    <string name="setting_floating_style_title">סגנון הכפתור הצף</string>
+    <string name="style_circle">עגול קומפקטי</string>
+    <string name="style_pill">קפסולה עם טקסט</string>
+    <string name="setting_post_reject_title">הקפץ תפריט אחרי דחייה רגילה בחייגן</string>
+    <string name="setting_post_reject_desc">פותח את תפריט התבניות כשדוחים שיחה מהחייגן הרגיל (מתעלם משיחות שסתם לא נענו).</string>
+    <string name="setting_contacts_only_title">אנשי קשר שמורים בלבד (סינון ספאם)</string>
+    <string name="setting_contacts_only_desc">פועל רק עבור מתקשרים השמורים אצלך באנשי הקשר.</string>
+    <string name="setting_wa_app_title">אפליקציית ווטסאפ</string>
     <string name="wa_auto">אוטומטי</string>
     <string name="wa_regular">רגיל</string>
     <string name="wa_business">עסקי</string>
-
-    <string name="label_language">שפת ממשק:</string>
+    <string name="setting_country_code_title">קידומת מדינה</string>
+    <string name="setting_country_code_desc">מחליפה את הספרה 0 בתחילת מספר מקומי (למשל 972 לישראל).</string>
+    <string name="btn_save">שמור</string>
+    <string name="toast_country_saved">קידומת המדינה נשמרה (+%1$s)</string>
+    <string name="setting_language_title">שפת ממשק</string>
     <string name="lang_system">מערכת</string>
     <string name="lang_hebrew">עברית</string>
     <string name="lang_english">English</string>
 
-    <string name="label_country_code">קידומת מדינה ברירת מחדל (למספרים המתחילים ב-0):</string>
-    <string name="hint_country_code">למשל 972</string>
+    <!-- Templates Card -->
+    <string name="section_templates">תבניות הודעה מהירות</string>
+    <string name="btn_add_template">+ הוסף תבנית</string>
+    <string name="btn_reset_templates">איפוס לברירת מחדל</string>
+    <string name="dialog_add_template_title">תבנית חדשה</string>
+    <string name="dialog_edit_template_title">עריכת תבנית</string>
+    <string name="dialog_template_hint">כתוב את הודעת הווטסאפ…</string>
+    <string name="btn_cancel">ביטול</string>
+    <string name="btn_delete">מחק</string>
+    <string name="dialog_reset_confirm">לשחזר את תבניות ברירת המחדל?</string>
+    <string name="btn_reset">אפס</string>
 
-    <string name="section_templates">3. תבניות הודעה (שורה לכל הודעה)</string>
-    <string name="btn_save_templates">שמור תבניות</string>
-    <string name="toast_templates_saved">התבניות נשמרו</string>
+    <!-- Default Templates -->
+    <string name="default_tpl_1">לא יכול לדבר כרגע, אחזור אליך בקרוב.</string>
+    <string name="default_tpl_2">אני בפגישה, אפשר להתכתב כאן?</string>
+    <string name="default_tpl_3">אני בנהיגה כרגע, אחזור אליך כשאגיע.</string>
+    <string name="default_tpl_4">חוזר אליך בעוד כמה דקות.</string>
 
-    <string name="section_test">4. בדיקה מהירה (סימולציה)</string>
-    <string name="hint_test_phone">מספר לבדיקה (למשל 054-1234567)</string>
-    <string name="btn_test_floating">בדוק כפתור צף (אפשר לגרור למיקום נוח)</string>
-    <string name="btn_test_popup">הקפץ את תפריט התבניות עכשיו</string>
-    <string name="toast_need_overlay">אשר קודם הרשאת הצגה מעל אפליקציות</string>
-    <string name="test_caller_name">שיחת בדיקה</string>
+    <!-- Test Card -->
+    <string name="section_test">בדיקה מהירה ומיקום</string>
+    <string name="test_desc">בדוק את הכפתור הצף וגרור אותו לצד ולגובה שנוחים לך. הכפתור נעלם אוטומטית אם תמזער או תעבור לאפליקציה אחרת.</string>
+    <string name="btn_test_floating">בדוק כפתור צף</string>
+    <string name="btn_test_menu">בדוק תפריט תבניות</string>
+    <string name="toast_need_overlay">יש לאשר קודם את ההרשאה \"הצגה מעל יישומים אחרים\".</string>
+    <string name="test_caller_name">מתקשר לבדיקה</string>
 
-    <string name="popup_title">דחייה עם הודעה בווטסאפ</string>
-    <string name="btn_empty_chat">צ\'אט ריק</string>
-    <string name="btn_close">סגור</string>
+    <!-- Floating Service -->
+    <string name="floating_pill_label">דחה ב-WA</string>
+    <string name="notif_channel_name">כפתור לשיחה נכנסת</string>
+    <string name="notif_title">הכפתור הצף של Call2WA פעיל</string>
+    <string name="notif_text">לחץ על הכפתור הצף כדי לדחות ולענות בווטסאפ</string>
 
-    <string name="floating_pill_text">💬 דחה ב-WA</string>
-    <string name="notif_channel_name">כפתור דחייה צף בזמן שיחה</string>
-    <string name="notif_title">דחייה מהירה בווטסאפ זמינה</string>
+    <!-- Quick Reply Bottom Sheet -->
+    <string name="qr_subtitle">שליחת הודעת ווטסאפ מהירה</string>
+    <string name="qr_auto_close">נסגר אוטומטית בעוד %1$d שנ\'</string>
+    <string name="qr_open_empty_chat">פתח צ\'אט ריק בווטסאפ</string>
+    <string name="qr_unknown_caller">מספר לא מוכר</string>
+    <string name="toast_wa_not_found">ווטסאפ אינה מותקנת במכשיר זה.</string>
+    <string name="toast_invalid_number">לא ניתן לפתוח ווטסאפ עבור מספר חסוי או ריק.</string>
 
-    <string name="toast_need_answer_perm">נדרשת הרשאת דחיית שיחות באפליקציה</string>
-    <string name="toast_invalid_phone">מספר טלפון לא תקין</string>
-    <string name="toast_whatsapp_not_found">לא נמצאה אפליקציית ווטסאפ במכשיר</string>
+    <!-- Missed Calls Screen -->
+    <string name="missed_title">שיחות שלא נענו / נדחו</string>
+    <string name="missed_filter_all">הכול</string>
+    <string name="missed_filter_contacts">אנשי קשר בלבד</string>
+    <string name="badge_missed">לא נענתה</string>
+    <string name="badge_rejected">נדחתה</string>
+    <string name="btn_templates">תבניות</string>
+    <string name="btn_direct_chat">צ\'אט ישיר</string>
+    <string name="missed_empty">לא נמצאו שיחות אחרונות שלא נענו או נדחו.</string>
+    <string name="missed_no_permission">נדרשת הרשאת יומן שיחות כדי להציג שיחות שלא נענו או נדחו.</string>
+    <string name="missed_private_number">מספר חסוי / פרטי</string>
 
-    <string-array name="default_templates">
-        <item>אני בישיבה כרגע, אחזור אליך בהקדם.</item>
-        <item>אני בנהיגה, אדבר איתך כשאתפנה.</item>
-        <item>לא זמין כרגע לשיחה, אפשר לכתוב לי כאן?</item>
-        <item>אחזור אליך בעוד כמה דקות.</item>
-    </string-array>
+    <!-- About & Privacy Screen -->
+    <string name="about_title">אודות, פרטיות ומידע</string>
+    <string name="about_version">גרסה %1$s</string>
+    <string name="about_updates_title">עדכונים וקוד פתוח</string>
+    <string name="about_updates_desc">ניתן להוריד גרסאות חתומות חדשות מעמוד ה-Releases ב-GitHub, או לעקוב אחרי עדכונים אוטומטיים באפליקציית Obtainium באמצעות כתובת המאגר.</string>
+    <string name="btn_open_releases">בדוק עדכונים ב-GitHub</string>
+    <string name="btn_copy_repo">העתק כתובת מאגר (Obtainium)</string>
+    <string name="toast_repo_copied">כתובת המאגר הועתקה</string>
+
+    <string name="about_privacy_title">הצהרת פרטיות</string>
+    <string name="about_privacy_body">• אפס איסוף מידע: האפליקציה אינה אוספת, אינה שומרת בענן ואינה משתפת יומני שיחות, אנשי קשר, נתוני שימוש או דוחות קריסה.\n• ללא הרשאת אינטרנט: האפליקציה אינה מצהירה על הרשאת INTERNET ולכן מנועה טכנית מלתקשר עם כל שרת חיצוני.\n• עיבוד מקומי בלבד: זיהוי המתקשר מתבצע בזיכרון המכשיר בלבד.\n• אחסון מקומי: התבניות וההגדרות נשמרות באחסון הפרטי של המכשיר ונמחקות לצמיתות עם הסרת האפליקציה.\n• ללא שליחה עיוורת: האפליקציה פותחת את ווטסאפ עם ההודעה המוכנה ומשאירה לך את הלחיצה הסופית על שלח.</string>
+
+    <string name="about_legal_title">זכויות יוצרים, רישיון וסימנים מסחריים</string>
+    <string name="about_legal_body">© 2026 אדיר ברטוב (adirbar).\nתוכנת קוד פתוח תחת רישיון MIT, המסופקת \"כמות שהיא\" (AS IS) ללא אחריות מכל סוג.\n\nסימן מסחרי: WhatsApp® הוא סימן מסחרי רשום של WhatsApp LLC (חברת בת של Meta Platforms, Inc.). Android™ ו-Google Play הם סימנים מסחריים של Google LLC. אפליקציית Call2WA היא פרויקט עצמאי ואינה קשורה, מאושרת או ממומנת על ידי WhatsApp LLC, Meta Platforms, Inc. או Google LLC.\n\nבטיחות בדרכים: אין להשתמש בטלפון בזמן נהיגה.</string>
+
+    <string name="about_perms_title">פירוט ההרשאות והצורך בהן</string>
+    <string name="about_perms_body">• מצב טלפון ויומן שיחות: זיהוי שיחה נכנסת או דחויה, קבלת מספר המתקשר והצגת מסך השיחות שלא נענו.\n• ניתוק שיחות (Answer Phone Calls): ניתוק אוטומטי של השיחה בעת לחיצה על הכפתור הצף.\n• אנשי קשר: הצגת שם המתקשר והפעלת סינון הספאם (\"אנשי קשר שמורים בלבד\").\n• הצגה מעל יישומים אחרים: הצגת הכפתור הצף ותפריט התבניות מעל החייגן והמסך הנעול.\n• החרגה מחיסכון בסוללה: מניעת עיכוב בזיהוי השיחות מצד מנגנוני חיסכון סוללה של היצרן.\n• שירות קדמה ייעודי (Special-Use): הצגת הכפתור הצף אך ורק בשניות שבהן הטלפון מצלצל.</string>
+
+    <string name="about_options_title">מדריך אפשרויות ההגדרות</string>
+    <string name="about_options_body">• מתג ראשי (Call2WA פעיל): מפעיל או משהה את כל האוטומציות בלי לשנות את שאר ההגדרות.\n• כפתור צף בזמן צלצול: מציג כפתור הניתן לגרירה בזמן צלצול לדחייה ומענה בווטסאפ בלחיצה אחת.\n• סגנון הכפתור הצף: בחירה בין כפתור עגול קומפקטי (מסתיר מינימום מהמסך) לבין קפסולה עם טקסט.\n• הקפץ תפריט אחרי דחייה רגילה: פותח את תפריט התבניות גם כשדוחים שיחה מהחייגן הרגיל; מתעלם משיחות שלא נענו.\n• אנשי קשר שמורים בלבד: מסנן מספרים לא מוכרים ושיחות ספאם.\n• אפליקציית ווטסאפ: בחירה אוטומטית או פתיחה קבועה בווטסאפ רגיל / עסקי.\n• קידומת מדינה: ממירה מספרים מקומיים המתחילים ב-0 לפורמט בינלאומי.\n• שפת ממשק: התאמה אוטומטית לשפת המכשיר או מעבר ידני בין עברית לאנגלית.</string>
 </resources>
