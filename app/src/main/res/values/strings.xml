@@ -3,9 +3,14 @@
     <string name="app_name">Call2WA</string>
     <string name="app_tagline">Reject calls directly to WhatsApp • Offline</string>
 
-    <!-- Header Actions -->
+    <!-- Navigation & Header -->
+    <string name="tab_calls">Calls</string>
+    <string name="tab_settings">Settings</string>
     <string name="btn_missed_calls">Missed Calls</string>
     <string name="btn_about">Info</string>
+    <string name="banner_paused_text">Call2WA is currently paused</string>
+    <string name="btn_enable_now">Enable</string>
+    <string name="btn_go_to_settings">Open Settings</string>
 
     <!-- Master Switch -->
     <string name="master_title_on">Call2WA is Active</string>
@@ -29,6 +34,10 @@
     <string name="setting_floating_style_title">Floating button style</string>
     <string name="style_circle">Compact Circle</string>
     <string name="style_pill">Pill with Text</string>
+    <string name="setting_floating_size_title">Floating button size</string>
+    <string name="size_small">Small</string>
+    <string name="size_medium">Regular</string>
+    <string name="size_large">Large</string>
     <string name="setting_post_reject_title">Popup after normal dialer reject</string>
     <string name="setting_post_reject_desc">Opens the template sheet when you reject a call from your regular dialer (ignores missed calls).</string>
     <string name="setting_contacts_only_title">Saved contacts only (spam filter)</string>
@@ -66,7 +75,7 @@
 
     <!-- Test Card -->
     <string name="section_test">Quick Test &amp; Positioning</string>
-    <string name="test_desc">Test the floating button and drag it to your preferred edge and height. It hides automatically if you minimize or leave Call2WA.</string>
+    <string name="test_desc">Test the floating button, drag it to your preferred edge and height, or change style/size above to preview live. Hides automatically when you leave Settings or minimize Call2WA.</string>
     <string name="btn_test_floating">Test Floating Button</string>
     <string name="btn_test_menu">Test Reply Sheet</string>
     <string name="toast_need_overlay">Please grant "Display over other apps" permission first.</string>
@@ -86,7 +95,7 @@
     <string name="toast_wa_not_found">WhatsApp is not installed on this device.</string>
     <string name="toast_invalid_number">Cannot open WhatsApp for a private or empty number.</string>
 
-    <!-- Missed Calls Screen -->
+    <!-- Missed Calls Tab -->
     <string name="missed_title">Missed &amp; Rejected Calls</string>
     <string name="missed_filter_all">All</string>
     <string name="missed_filter_contacts">Saved Contacts</string>
@@ -114,8 +123,8 @@
     <string name="about_legal_body">© 2026 Adir Bartov (adirbar).\nOpen-source software under the MIT License, provided \"AS IS\" without warranty of any kind.\n\nTrademark Notice: WhatsApp® is a registered trademark of WhatsApp LLC (a subsidiary of Meta Platforms, Inc.). Android™ and Google Play are trademarks of Google LLC. Call2WA is an independent project and is not affiliated with, endorsed by, or sponsored by WhatsApp LLC, Meta Platforms, Inc., or Google LLC.\n\nRoad Safety: Never interact with your phone while driving.</string>
 
     <string name="about_perms_title">Permissions Explained</string>
-    <string name="about_perms_body">• Phone State &amp; Call Log: Detects ringing/rejected calls, identifies the caller\'s number, and loads the Missed Calls screen.\n• Answer Phone Calls: Ends the incoming call automatically when you tap the floating reject button.\n• Contacts: Displays caller names and powers the optional \"Saved contacts only\" spam filter.\n• Display Over Other Apps: Shows the floating button and quick-reply sheet over the dialer and lock screen.\n• Ignore Battery Optimizations: Prevents manufacturer battery managers from delaying call detection.\n• Special-Use Foreground Service: Keeps the floating button visible strictly during the few seconds the phone is ringing.</string>
+    <string name="about_perms_body">• Phone State &amp; Call Log: Detects ringing/rejected calls, identifies the caller\'s number, and loads the Missed Calls tab.\n• Answer Phone Calls: Ends the incoming call automatically when you tap the floating reject button.\n• Contacts: Displays caller names and powers the optional \"Saved contacts only\" spam filter.\n• Display Over Other Apps: Shows the floating button and quick-reply sheet over the dialer and lock screen.\n• Ignore Battery Optimizations: Prevents manufacturer battery managers from delaying call detection.\n• Special-Use Foreground Service: Keeps the floating button visible strictly during the few seconds the phone is ringing.</string>
 
     <string name="about_options_title">Options Guide</string>
-    <string name="about_options_body">• Master Switch (Call2WA Active): Turns all automatic call triggers ON or OFF without changing your settings.\n• Floating Button While Ringing: Displays a draggable button during incoming calls to reject and reply in one tap.\n• Floating Button Style: Choose between a compact circle (minimal screen coverage) or a labeled pill.\n• Popup After Normal Dialer Reject: Opens the quick-reply sheet after rejecting a call from your default dialer; ignores ordinary missed calls.\n• Saved Contacts Only: Ignores unknown/spam numbers.\n• WhatsApp App: Auto-detects WhatsApp, or forces WhatsApp / WhatsApp Business.\n• Default Country Code: Converts local numbers starting with 0 to international format.\n• Interface Language: Follows system language or switches manually between Hebrew and English.</string>
+    <string name="about_options_body">• Master Switch (Call2WA Active): Turns all automatic call triggers ON or OFF without changing your settings.\n• Floating Button While Ringing: Displays a draggable button during incoming calls to reject and reply in one tap.\n• Floating Button Style &amp; Size: Choose between a compact circle or labeled pill, in Small, Regular, or Large sizes.\n• Popup After Normal Dialer Reject: Opens the quick-reply sheet after rejecting a call from your default dialer; ignores ordinary missed calls.\n• Saved Contacts Only: Ignores unknown/spam numbers.\n• WhatsApp App: Auto-detects WhatsApp, or forces WhatsApp / WhatsApp Business.\n• Default Country Code: Converts local numbers starting with 0 to international format.\n• Interface Language: Follows system language or switches manually between Hebrew and English.</string>
 </resources>
