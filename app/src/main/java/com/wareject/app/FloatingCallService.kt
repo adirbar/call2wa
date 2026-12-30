@@ -56,7 +56,6 @@ class FloatingCallService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        // חובה לקרוא מיד ל-startForeground כדי למנוע קריסה באנדרואיד 8+
         startForegroundCompat()
 
         val phone = intent?.getStringExtra(EXTRA_PHONE).orEmpty()
@@ -77,7 +76,7 @@ class FloatingCallService : Service() {
             }
 
             val callerName = if (isTest) {
-                "שיחת בדיקה"
+                getString(R.string.test_caller_name)
             } else {
                 Prefs.lookupContactName(this, phone).orEmpty()
             }
@@ -92,7 +91,7 @@ class FloatingCallService : Service() {
         val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val channel = NotificationChannel(
             CHANNEL_ID,
-            "כפתור דחייה צף בזמן שיחה",
+            getString(R.string.notif_channel_name),
             NotificationManager.IMPORTANCE_MIN
         ).apply {
             setShowBadge(false)
@@ -102,7 +101,7 @@ class FloatingCallService : Service() {
 
         val notification: Notification = NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.stat_sys_phone_call)
-            .setContentTitle("דחייה מהירה בווטסאפ זמינה")
+            .setContentTitle(getString(R.string.notif_title))
             .setPriority(NotificationCompat.PRIORITY_MIN)
             .setSilent(true)
             .setOngoing(true)
@@ -138,7 +137,7 @@ class FloatingCallService : Service() {
             layoutFlags,
             PixelFormat.TRANSLUCENT
         ).apply {
-            gravity = Gravity.TOP or Gravity.RIGHT
+            gravity = Gravity.TOP or Gravity.END
             x = dp(12)
             y = savedY
         }
@@ -146,7 +145,6 @@ class FloatingCallService : Service() {
         val container = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            layoutDirection = View.LAYOUT_DIRECTION_RTL
             elevation = dp(8).toFloat()
             background = GradientDrawable().apply {
                 setColor(Color.parseColor("#128C7E"))
@@ -157,7 +155,7 @@ class FloatingCallService : Service() {
         }
 
         val actionLabel = TextView(this).apply {
-            text = "💬 דחה ב-WA"
+            text = getString(R.string.floating_pill_text)
             setTextColor(Color.WHITE)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
             setTypeface(null, Typeface.BOLD)
@@ -175,7 +173,6 @@ class FloatingCallService : Service() {
         container.addView(actionLabel)
         container.addView(closeBtn)
 
-        // תמיכה בגרירה אנכית (למקרה שהכפתור מפריע לחייגן) ובלחיצה קצרה לדחייה
         var initialY = 0
         var initialTouchY = 0f
         var initialTouchX = 0f
@@ -235,12 +232,10 @@ class FloatingCallService : Service() {
         mainHandler.removeCallbacks(safetyStopRunnable)
 
         if (!isTest) {
-            // מונע מ-CallReceiver להקפיץ את התפריט פעם שנייה אחרי הניתוק
             Prefs.setLastFloatingRejectTime(this, System.currentTimeMillis())
             endIncomingCall()
         }
 
-        // השהיה קצרה (350ms) כדי שמסך החייגן ייסגר לפני פתיחת התפריט מעל המסך הנעול
         val delayMs = if (isTest) 0L else 350L
         mainHandler.postDelayed({
             val popupIntent = Intent(applicationContext, QuickReplyActivity::class.java).apply {
@@ -262,7 +257,7 @@ class FloatingCallService : Service() {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.ANSWER_PHONE_CALLS)
             != PackageManager.PERMISSION_GRANTED
         ) {
-            Toast.makeText(this, "נדרשת הרשאת דחיית שיחות באפליקציה", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.toast_need_answer_perm), Toast.LENGTH_SHORT).show()
             return
         }
         try {
