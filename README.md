@@ -1,5 +1,11 @@
 # Call2WA
 
+[![Latest Release](https://img.shields.io/github/v/release/adirbar/call2wa?label=Release&color=25D366)](https://github.com/adirbar/call2wa/releases/latest)
+[![Build APK](https://github.com/adirbar/call2wa/actions/workflows/build-apk.yml/badge.svg)](https://github.com/adirbar/call2wa/actions/workflows/build-apk.yml)
+[![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)](#installation-github-releases)
+[![License: MIT](https://img.shields.io/github/license/adirbar/call2wa?color=blue)](LICENSE)
+
+[![Download Latest APK](https://img.shields.io/badge/Download_Latest_APK-128C7E?style=for-the-badge&logo=android&logoColor=white)](https://github.com/adirbar/call2wa/releases/latest)
 **Quick-reject incoming phone calls directly to WhatsApp — native, offline, and open-source.**
 
 [English](#english) | [עברית](#עברית)
