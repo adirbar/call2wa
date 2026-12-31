@@ -111,8 +111,7 @@
     <string name="about_title">About, Privacy &amp; Guide</string>
     <string name="about_version">Version %1$s</string>
     <string name="about_updates_title">Updates &amp; Source Code</string>
-    <string name="about_updates_desc">Download new signed releases directly from GitHub Releases, or track automatic updates with Obtainium using the repository URL below.</string>
-    <string name="btn_open_releases">Check GitHub Releases</string>
+    <string name="about_updates_desc">Download new signed releases directly from GitHub Releases, or track automatic updates with Obtainium.\n\nEnjoying Call2WA? It\'s completely free and ad-free — the best way to support the project is to leave a ⭐ Star on GitHub or share it with a friend.</string>    <string name="btn_open_releases">Check GitHub Releases</string>
     <string name="btn_copy_repo">Copy Repo URL (Obtainium)</string>
     <string name="toast_repo_copied">Repository URL copied</string>
 
