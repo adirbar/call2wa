@@ -111,8 +111,7 @@
     <string name="about_title">אודות, פרטיות ומידע</string>
     <string name="about_version">גרסה %1$s</string>
     <string name="about_updates_title">עדכונים וקוד פתוח</string>
-    <string name="about_updates_desc">ניתן להוריד גרסאות חתומות חדשות מעמוד ה-Releases ב-GitHub, או לעקוב אחרי עדכונים אוטומטיים באפליקציית Obtainium באמצעות כתובת המאגר.</string>
-    <string name="btn_open_releases">בדוק עדכונים ב-GitHub</string>
+    <string name="about_updates_desc">ניתן להוריד גרסאות חתומות חדשות מעמוד ה-Releases ב-GitHub, או לעקוב אחרי עדכונים אוטומטיים ב-Obtainium.\n\nאהבתם את Call2WA? האפליקציה חינמית לחלוטין וללא פרסומות — הדרך הכי טובה לפרגן היא לסמן כוכב (⭐ Star) במאגר ב-GitHub או לשתף אותה עם חברים.</string>    <string name="btn_open_releases">בדוק עדכונים ב-GitHub</string>
     <string name="btn_copy_repo">העתק כתובת מאגר (Obtainium)</string>
     <string name="toast_repo_copied">כתובת המאגר הועתקה</string>
 
